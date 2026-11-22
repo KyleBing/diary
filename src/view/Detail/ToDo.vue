@@ -27,7 +27,8 @@
                             <div
                                 contenteditable="true"
                                 @input="handleContentChange(item, $event)"
-                                @keydown.enter.prevent="handleContentEnter"
+                                @compositionend="markCompositionJustEnded"
+                                @keydown.enter="handleContentEnter"
                                 :ref="(el) => setContentRef(el as HTMLDivElement, item.id)"
                                 data-placeholder="待办内容"
                                 class="content">
@@ -35,7 +36,8 @@
                             <div
                                 contenteditable="true"
                                 @input="handleNoteChange(item, $event)"
-                                @keydown.enter.prevent="handleContentEnter"
+                                @compositionend="markCompositionJustEnded"
+                                @keydown.enter="handleContentEnter"
                                 :ref="(el) => setNoteRef(el as HTMLDivElement, item.id)"
                                 data-placeholder="备注（可选）"
                                 class="note">
@@ -91,7 +93,8 @@
                 class="add-input"
                 data-placeholder="添加待办事项，回车确认"
                 @input="handleAddInput"
-                @keydown.enter.prevent="submitNewTodo"
+                @compositionend="markCompositionJustEnded"
+                @keydown.enter="handleAddEnter"
                 @keydown.esc.prevent="hideAddRow"
                 @blur="handleAddInputBlur"
             ></div>
@@ -366,6 +369,28 @@ function handleAddInputBlur() {
     }, 120)
 }
 
+/** 输入法确认上屏的 Enter 与业务 Enter 同为 keydown，需跳过组合态 */
+let compositionJustEnded = false
+
+function markCompositionJustEnded() {
+    compositionJustEnded = true
+    window.setTimeout(() => {
+        compositionJustEnded = false
+    }, 0)
+}
+
+function handleAddEnter(ev: KeyboardEvent) {
+    // 组合中：交给输入法；刚上屏的 Enter：只挡换行，不当作新增
+    if (ev.isComposing || ev.keyCode === 229) return
+    if (compositionJustEnded) {
+        compositionJustEnded = false
+        ev.preventDefault()
+        return
+    }
+    ev.preventDefault()
+    submitNewTodo()
+}
+
 function submitNewTodo(){
     const content = (addInputRef.value?.textContent || newTodoContent.value).trim()
     if (!content || !isEditable.value) return
@@ -482,8 +507,15 @@ function handleEditFocusOut(todoItem: TodoEntity, ev: FocusEvent) {
     }, 0)
 }
 
-function handleContentEnter(ev: Event){
-    (ev.target as HTMLDivElement).blur()
+function handleContentEnter(ev: KeyboardEvent){
+    if (ev.isComposing || ev.keyCode === 229) return
+    if (compositionJustEnded) {
+        compositionJustEnded = false
+        ev.preventDefault()
+        return
+    }
+    ev.preventDefault()
+    ;(ev.target as HTMLDivElement).blur()
 }
 
 /**
