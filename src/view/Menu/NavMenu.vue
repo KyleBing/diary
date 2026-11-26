@@ -220,6 +220,18 @@ const MENU_LIST = [
         }
     },
     {
+        name: '密码',
+        isShowInMobile: true,
+        isShowInPC: false,
+        isNeedAdmin: false,
+        icon: SVG_ICONS.tab_icons.key,
+        insideComponent: null,
+        addOnText: null,
+        onClick: () => {
+            goToPage('PasswordVault')
+        }
+    },
+    {
         name: '文件',
         isShowInMobile: true,
         isShowInPC: true,

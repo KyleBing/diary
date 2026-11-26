@@ -32,6 +32,15 @@ export const useUserConfigStore = defineStore('userConfigStore', {
         isHideCompletedTodos(state): boolean {
             return state.config.config_json.isHideCompletedTodos === true
         },
+        // 默认 false：保存后留在编辑页
+        isRedirectToDetailAfterSave(state): boolean {
+            return state.config.config_json.isRedirectToDetailAfterSave === true
+        },
+        // 隐藏的类别列表，非数组时视为未隐藏任何类别
+        hiddenCategories(state): string[] {
+            const value = state.config.config_json.hiddenCategories
+            return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
+        },
     },
     actions: {
         APPLY_CONFIG(config: UserConfig) {

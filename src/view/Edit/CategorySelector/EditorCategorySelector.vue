@@ -3,7 +3,7 @@
         <div
             class="category-wrapper"
             @click="chooseCategory(category.name_en)"
-            v-for="category in useStatisticStore().categoryAll"
+            v-for="category in categoryList"
             :key="category.name_en">
             <div
                 class="category"
@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import {CategoryEntity} from "@/entity/Category.ts";
 import {useStatisticStore} from "@/pinia/useStatisticStore.ts";
 
@@ -28,6 +28,14 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits(['change'])
 
 const categorySelected = ref(props.category)
+
+// 显示未隐藏的类别；当前日记所属类别即使被隐藏也保留，避免编辑旧日记时看不到其类别
+const categoryList = computed(() => {
+    const statisticStore = useStatisticStore()
+    return statisticStore.categoryAll.filter(item =>
+        item.name_en === categorySelected.value || statisticStore.categoryVisible.includes(item)
+    )
+})
 
 watch(() => props.category, () => {
     categorySelected.value = props.category

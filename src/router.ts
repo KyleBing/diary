@@ -74,6 +74,7 @@ const routes: RouteRecordRaw[] = [
     {name: 'BillYearTop5',         path: '/bill/year-top5',    redirect: {name: 'Bill', query: {view: 'top5'}} },
     {name: 'BillCandidateList',    path: '/bill/candidates',   component: () => import('@/view/Bill/BillCandidateList.vue'), meta: {seo: {title: '账单候选', index: false}} },
     {name: 'BankCard',             path: '/bank-card',         component: () => import('@/view/BankCard/BankCardList.vue'), meta: {seo: {title: '银行卡', path: 'bank-card', index: false}}  },
+    {name: 'PasswordVault',        path: '/password-vault',    component: () => import('@/view/PasswordVault/PasswordVaultList.vue'), meta: {seo: {title: '密码管理', path: 'password-vault', index: false}}  },
     {name: 'Invitation',           path: '/invitation',        component: () => import('@/view/Invitation/InvitationList.vue'), meta: {seo: {title: '邀请', path: 'invitation', index: false}}  },
     {name: 'NotFound',             path: '/:pathMatch(.*)*',   component: NotFound_404, meta: {seo: {title: '页面不存在', index: false}}}
 ]

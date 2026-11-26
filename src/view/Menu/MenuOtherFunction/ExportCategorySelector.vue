@@ -2,7 +2,7 @@
     <div class="export-category-list">
         <div
             :class="['export-category-item', {active: isSelected(item.name_en)}]"
-            v-for="(item, index) in useStatisticStore().categoryAll" :key="index"
+            v-for="(item, index) in useStatisticStore().categoryVisible" :key="index"
             :title="item.name"
             @click="toggleCategory(item.name_en)"
         >

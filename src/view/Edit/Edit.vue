@@ -120,8 +120,10 @@ import {
 import diaryApi from "@/api/diaryApi.ts"
 import {useProjectStore} from "@/pinia/useProjectStore.ts";
 import {useSystemConfigStore} from "@/pinia/useSystemConfigStore.ts";
+import {useUserConfigStore} from "@/pinia/useUserConfigStore.ts";
 const projectStore = useProjectStore()
 const systemConfigStore = useSystemConfigStore()
+const userConfigStore = useUserConfigStore()
 import {computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, Ref, ref, watch} from "vue";
 import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
 import SVG_ICONS from "@/assets/icons/SVG_ICONS.ts";
@@ -234,6 +236,8 @@ onBeforeMount(() => {
 onMounted(()=>{
     // 获取账单常用项目列表
     billKeys.value = getBillKeys()
+    // 拉取用户配置（保存后是否跳转详情等）
+    userConfigStore.fetchConfig().catch(() => {})
 
     // 网页标签关闭前提醒
     window.onbeforeunload = () => {
@@ -880,6 +884,7 @@ function processAfterSaveDiary(res: ResponseDiaryAdd, requestData: DiarySubmitEn
     }
     const diaryId = diary.value.id
     const inCalendar = String(route.name || '').includes('Calendar') || route.path.includes('calendar')
+    const shouldGoDetail = userConfigStore.isRedirectToDetailAfterSave
 
     popMessage('success', res.message, ()=>{
         projectStore.listOperation = {
@@ -887,10 +892,19 @@ function processAfterSaveDiary(res: ResponseDiaryAdd, requestData: DiarySubmitEn
             diary: convertToServerVersion()
         }
         nextTick(() => {
-            router.push({
-                name: inCalendar ? 'CalendarDetail' : 'Detail',
-                params: { id: diaryId }
-            })
+            if (shouldGoDetail) {
+                // 配置开启时：保存后跳详情
+                router.push({
+                    name: inCalendar ? 'CalendarDetail' : 'Detail',
+                    params: { id: diaryId }
+                })
+            } else if (wasNew) {
+                // 新建保存后留在编辑页，替换路由以带上 id，避免刷新丢稿
+                router.replace({
+                    name: inCalendar ? 'CalendarEdit' : 'Edit',
+                    params: { id: diaryId }
+                })
+            }
         })
     }, 1)  // 日记保存完成之后，应立即处理上面的内容，再显示消息，而不是等消息消失再处理，会有问题
     isNew.value = false

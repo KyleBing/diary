@@ -3,7 +3,7 @@
     <div class="indicator-list" title="类别">
         <div
             class="indicator-list-item"
-            v-for="(item, index) in useStatisticStore().categoryAll"
+            v-for="(item, index) in useStatisticStore().categoryVisible"
             :key="index"
             :style="indicatorItemStyle(item)"
         />

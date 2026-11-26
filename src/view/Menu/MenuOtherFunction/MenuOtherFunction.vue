@@ -1,6 +1,25 @@
 <template>
     <MenuPanelContainer>
         <div class="menu-section">
+            <div class="menu-section-title">编辑偏好</div>
+            <div class="menu-section-content">
+                <div class="toggle-input-group">
+                    <label for="redirect-after-save">保存后跳转详情</label>
+                    <div class="toggle-input-wrapper">
+                        <input
+                            id="redirect-after-save"
+                            type="checkbox"
+                            :checked="isRedirectToDetailAfterSave"
+                            :disabled="isSavingRedirectPref"
+                            @change="toggleRedirectAfterSave"
+                        >
+                        <label class="switch dark" for="redirect-after-save"></label>
+                    </div>
+                </div>
+                <div class="desc">关闭时保存后留在编辑页；开启则保存成功后进入详情。</div>
+            </div>
+        </div>
+        <div class="menu-section">
             <div class="menu-section-title">密码</div>
             <div class="menu-section-subtitle"></div>
             <div class="menu-section-content">
@@ -96,6 +115,7 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from "vue";
 import {useProjectStore} from "@/pinia/useProjectStore";
+import {useUserConfigStore} from "@/pinia/useUserConfigStore";
 import {useRouter} from "vue-router";
 import {WeatherMap} from "@/entity/Weather";
 import {
@@ -113,11 +133,15 @@ import {useStatisticStore} from "@/pinia/useStatisticStore";
 import Moment from "moment";
 import {DatePicker} from "v-calendar";
 import ExportCategorySelector from "@/view/Menu/MenuOtherFunction/ExportCategorySelector.vue";
+import {storeToRefs} from "pinia";
 
 const projectStore = useProjectStore()
+const userConfigStore = useUserConfigStore()
 const router = useRouter()
 const statisticStore = useStatisticStore()
 const isDownloadingContent = ref(false)
+const isSavingRedirectPref = ref(false)
+const {isRedirectToDetailAfterSave} = storeToRefs(userConfigStore)
 
 type ExportRange = { start: Date, end: Date } | null
 const exportTimeRange = ref<ExportRange>(null)
@@ -138,7 +162,21 @@ onMounted(() => {
             exportTimeRange.value = { start: start.toDate(), end: end.toDate() }
         }
     }
+    userConfigStore.fetchConfig().catch(() => {})
 })
+
+// 切换：保存后是否跳转详情
+async function toggleRedirectAfterSave(event: Event) {
+    const checked = (event.target as HTMLInputElement).checked
+    isSavingRedirectPref.value = true
+    try {
+        await userConfigStore.saveConfigJson({isRedirectToDetailAfterSave: checked})
+    } catch (err) {
+        popMessage('danger', err instanceof Error ? err.message : '保存用户配置失败', null, 1)
+    } finally {
+        isSavingRedirectPref.value = false
+    }
+}
 
 watch(exportTimeRange, (newValue) => {
     if (newValue) {

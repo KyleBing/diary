@@ -3,6 +3,7 @@ import {CategoryEntity} from "../entity/Category.ts";
 import {StatisticYearEntity} from "../entity/StatisticYear.ts";
 import statisticApi from "../api/statisticApi.js";
 import diaryApi from "../api/diaryApi.ts";
+import {useUserConfigStore} from "./useUserConfigStore.ts";
 
 console.log('pinia statisticStore is loaded, inside pinia file')
 
@@ -19,6 +20,12 @@ export const useStatisticStore = defineStore('statisticStore', {
         dataArrayCategory: [] as CategoryEntity[],
     }),
     getters: {
+        // 用户未隐藏的类别，供各类别选择器展示使用
+        categoryVisible(state): CategoryEntity[] {
+            const hidden = useUserConfigStore().hiddenCategories
+            if (hidden.length === 0) return state.categoryAll
+            return state.categoryAll.filter(item => !hidden.includes(item.name_en))
+        },
         // 类别名称字典
         categoryNameMap(state) {
             let categoryNameMap = new Map()

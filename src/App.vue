@@ -10,11 +10,14 @@ import {useRoute, useRouter} from "vue-router";
 import {useStatisticStore} from "./pinia/useStatisticStore.ts";
 import {useSystemConfigStore} from "./pinia/useSystemConfigStore.ts";
 import setupApi from "@/api/setupApi.ts";
+import {useUserConfigStore} from "./pinia/useUserConfigStore.ts";
+import {getAuthorization} from "./utility.ts";
 
 const route = useRoute()
 const router = useRouter()
 const statisticStore = useStatisticStore()
 const systemConfigStore = useSystemConfigStore()
+const userConfigStore = useUserConfigStore()
 
 
 // Server Error
@@ -104,6 +107,10 @@ async function afterBackendReady() {
         // 类别是后续页面与统计依赖的基础数据，后端连通后优先拉取
         await statisticStore.getCategoryAll()
         await systemConfigStore.fetchConfig(true).catch(() => {})
+        // 已登录时预取用户配置，使隐藏类别等偏好在首屏即生效
+        if (getAuthorization()?.email) {
+            await userConfigStore.fetchConfig().catch(() => {})
+        }
     } finally {
         // 避免因单个初始化步骤异常导致页面永久停在 loading
         isAppReady.value = true

@@ -79,6 +79,10 @@
                     <TabIcon icon="银行卡"/>
                 </div>
                 <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
+                     @click="goToPage('PasswordVault')">
+                    <TabIcon icon="密码" title="密码管理"/>
+                </div>
+                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
                      @click="goToPage('Bill')">
                     <TabIcon icon="账单简单"/>
                 </div>

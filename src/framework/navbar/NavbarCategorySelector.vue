@@ -8,7 +8,7 @@
             <div class="navbar-category-list-container">
                 <div class="navbar-category-list">
                     <div :class="['navbar-category-list-item', {active: projectStore.filteredCategories.includes(item.name_en), 'pulse-animate': isAnimating === index}]"
-                         v-for="(item, index) in useStatisticStore().categoryAll" :key="index"
+                         v-for="(item, index) in useStatisticStore().categoryVisible" :key="index"
                          :title="item.name"
                          @click="toggleCategory(item, index)"
                     >
@@ -79,10 +79,10 @@ function selectCategoryNone() {
     projectStore.isListNeedBeReload = true
 }
 function reverseCategorySelect() {
-    let tempCategories: string[] = useStatisticStore().categoryAll.map(item => item.name_en)
-    projectStore.filteredCategories.forEach(item => {
-        tempCategories.splice(tempCategories.indexOf(item), 1)
-    })
+    // 仅在可见类别内反选，已隐藏的类别不参与
+    const tempCategories: string[] = useStatisticStore().categoryVisible
+        .map(item => item.name_en)
+        .filter(item => !projectStore.filteredCategories.includes(item))
     projectStore.SET_FILTERED_CATEGORIES(tempCategories)
     projectStore.isListNeedBeReload = true
 }

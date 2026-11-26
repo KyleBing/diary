@@ -1,7 +1,7 @@
 <template>
     <div class="indicator-list-inline">
         <div class="indicator-list-item"
-             v-for="(item, index) in useStatisticStore().categoryAll" :key="index"
+             v-for="(item, index) in useStatisticStore().categoryVisible" :key="index"
              :style="`border-color: ${item.color}; ${indicatorItemStyle(item)}`"
         />
         <div class="indicator-list-item" :style="projectStore.isFilterShared? 'background-color: white':''"/>
