@@ -90,71 +90,86 @@
         </div>
     </MenuPanelContainer>
 
-    <!-- 新增 / 编辑表单 -->
-    <transition enter-active-class="animated-fast fadeIn" leave-active-class="animated-fast fadeOut">
-        <Modal v-if="isFormShowed">
-            <div class="modal-form-panel password-form">
-                <div class="password-form-title">{{ form.id ? '编辑密码' : '添加密码' }}</div>
-                <form @submit.prevent="submitForm">
-                    <div class="input-group">
-                        <label for="pv-name">名称 *</label>
-                        <input v-model="form.name" id="pv-name" type="text" maxlength="100" placeholder="如：GitHub">
+    <!-- 新增 / 编辑表单：PC 为居中弹窗，移动端为整页 -->
+    <Teleport to="body">
+        <transition enter-active-class="animated-fast fadeIn" leave-active-class="animated-fast fadeOut">
+            <div class="password-dialog-mask" v-if="isFormShowed" @mousedown.self="closeForm">
+                <form class="password-dialog" @submit.prevent="submitForm" @keydown.esc="closeForm">
+                    <div class="password-dialog-header">
+                        <div class="title">{{ form.id ? '编辑密码' : '添加密码' }}</div>
+                        <div class="close-btn" title="关闭" @click="closeForm">
+                            <img :src="SVG_ICONS.tab_icons.close" alt="关闭">
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label for="pv-website">网址</label>
-                        <input v-model="form.website" id="pv-website" type="text" maxlength="500" placeholder="https://">
+
+                    <div class="password-dialog-body">
+                        <div class="pv-field">
+                            <label for="pv-name">名称<span class="required">*</span></label>
+                            <input v-model="form.name" id="pv-name" ref="refNameInput" type="text" maxlength="100" placeholder="如：GitHub">
+                        </div>
+                        <div class="pv-field">
+                            <label for="pv-group">分组</label>
+                            <input v-model="form.group_name" id="pv-group" type="text" maxlength="50"
+                                   list="pv-group-options" placeholder="如：工作、社交">
+                            <datalist id="pv-group-options">
+                                <option v-for="group in groupList.filter(item => item.name)" :key="group.name" :value="group.name"/>
+                            </datalist>
+                        </div>
+                        <div class="pv-field">
+                            <label for="pv-username">账号</label>
+                            <input v-model="form.username" id="pv-username" type="text" maxlength="200" autocomplete="off">
+                        </div>
+                        <div class="pv-field">
+                            <label for="pv-password">密码</label>
+                            <div class="pv-input-with-actions">
+                                <input v-model="form.password"
+                                       id="pv-password"
+                                       :class="{mono: isFormPasswordVisible}"
+                                       :type="isFormPasswordVisible ? 'text' : 'password'"
+                                       maxlength="500"
+                                       autocomplete="new-password"
+                                       :placeholder="form.id && !isFormPasswordLoaded ? '正在读取原密码...' : ''"
+                                       :disabled="!!form.id && !isFormPasswordLoaded">
+                                <div class="pv-input-actions">
+                                    <div class="pv-input-action"
+                                         :title="isFormPasswordVisible ? '隐藏密码' : '显示密码'"
+                                         @click="isFormPasswordVisible = !isFormPasswordVisible">
+                                        <img :src="isFormPasswordVisible ? SVG_ICONS.tab_icons.contentHide : SVG_ICONS.tab_icons.contentShow" alt="显示">
+                                    </div>
+                                    <div class="pv-input-action text" title="随机生成 16 位密码" @click="generatePassword">生成</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pv-field full">
+                            <label for="pv-website">网址</label>
+                            <input v-model="form.website" id="pv-website" type="text" maxlength="500" placeholder="https://">
+                        </div>
+                        <div class="pv-field full">
+                            <label for="pv-note">备注</label>
+                            <textarea v-model="form.note" id="pv-note" rows="4" maxlength="2000"></textarea>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label for="pv-username">账号</label>
-                        <input v-model="form.username" id="pv-username" type="text" maxlength="200" autocomplete="off">
+
+                    <div class="password-dialog-footer">
+                        <button class="pv-btn" type="button" @click="closeForm">取消</button>
+                        <button class="pv-btn primary" type="submit" :disabled="isSubmitting">
+                            {{ isSubmitting ? '保存中...' : '保存' }}
+                        </button>
                     </div>
-                    <div class="input-group">
-                        <label for="pv-password">
-                            密码
-                            <span class="label-action" @click="generatePassword">随机生成</span>
-                            <span class="label-action" @click="isFormPasswordVisible = !isFormPasswordVisible">
-                                {{ isFormPasswordVisible ? '隐藏' : '显示' }}
-                            </span>
-                        </label>
-                        <input v-model="form.password"
-                               id="pv-password"
-                               :type="isFormPasswordVisible ? 'text' : 'password'"
-                               maxlength="500"
-                               autocomplete="new-password"
-                               :placeholder="form.id && !isFormPasswordLoaded ? '正在读取原密码...' : ''"
-                               :disabled="!!form.id && !isFormPasswordLoaded">
-                    </div>
-                    <div class="input-group">
-                        <label for="pv-group">分组</label>
-                        <input v-model="form.group_name" id="pv-group" type="text" maxlength="50"
-                               list="pv-group-options" placeholder="如：工作、社交">
-                        <datalist id="pv-group-options">
-                            <option v-for="group in groupList.filter(item => item.name)" :key="group.name" :value="group.name"/>
-                        </datalist>
-                    </div>
-                    <div class="input-group">
-                        <label for="pv-note">备注</label>
-                        <textarea v-model="form.note" id="pv-note" rows="3" maxlength="2000"></textarea>
-                    </div>
-                    <button class="btn btn-active mt-6" type="submit" :disabled="isSubmitting">
-                        {{ isSubmitting ? '保存中...' : '保存' }}
-                    </button>
-                    <button class="btn mt-4" type="button" @click="closeForm">取消</button>
                 </form>
             </div>
-        </Modal>
-    </transition>
+        </transition>
+    </Teleport>
 </template>
 
 <script lang="ts" setup>
 import Loading from "@/components/Loading.vue"
 import TabIcon from "@/components/TabIcon.vue"
-import Modal from "@/components/Modal.vue"
 import PageHeader from "@/framework/pageHeader/PageHeader.vue"
 import MenuPanelContainer from "@/framework/MenuPanelContainer.vue";
 import passwordVaultApi from "@/api/passwordVaultApi.ts"
 import {popMessage} from "@/utility.ts";
-import {computed, onMounted, ref} from "vue";
+import {computed, nextTick, onMounted, ref} from "vue";
 import {PasswordVaultDetailEntity, PasswordVaultEntity, PasswordVaultForm} from "@/view/PasswordVault/PasswordVault.ts";
 import SVG_ICONS from "@/assets/icons/SVG_ICONS.ts";
 
@@ -305,13 +320,20 @@ function emptyForm(): PasswordVaultForm {
     return {name: '', website: '', username: '', password: '', group_name: groupActive.value || '', note: ''}
 }
 const form = ref<PasswordVaultForm>(emptyForm())
+const refNameInput = ref<HTMLInputElement>()
+
+// 打开表单并聚焦名称输入框，便于直接输入和 Esc 关闭
+function showForm(){
+    isFormShowed.value = true
+    nextTick(() => refNameInput.value?.focus())
+}
 
 function openAddForm(){
     form.value = emptyForm()
     formPasswordOrigin = ''
     isFormPasswordLoaded.value = true
     isFormPasswordVisible.value = false
-    isFormShowed.value = true
+    showForm()
 }
 
 function openEditForm(item: PasswordVaultEntity){
@@ -327,7 +349,7 @@ function openEditForm(item: PasswordVaultEntity){
     formPasswordOrigin = ''
     isFormPasswordVisible.value = false
     isFormPasswordLoaded.value = !item.has_password
-    isFormShowed.value = true
+    showForm()
     if (item.has_password) {
         fetchPassword(item.id)
             .then(password => {

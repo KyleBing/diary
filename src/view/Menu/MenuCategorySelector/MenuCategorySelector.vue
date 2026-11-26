@@ -2,9 +2,10 @@
     <MenuPanelContainer>
         <!-- 类别显示管理：点击切换显示 / 隐藏 -->
         <template v-if="isManaging">
-            <div class="menu-section">
-                <div class="menu-section-title">类别显示管理</div>
-                <div class="menu-section-subtitle">点击类别切换显示 / 隐藏，隐藏的类别不会出现在类别筛选和编辑器中</div>
+            <div class="category-manage-header">
+                <div class="title">类别显示管理</div>
+                <div class="subtitle">点击切换显示 / 隐藏，隐藏的类别不会出现在类别筛选和编辑器中</div>
+                <div class="summary">显示 {{ useStatisticStore().categoryVisible.length }} 个 · 隐藏 {{ hiddenCount }} 个</div>
             </div>
             <ul class="menu-category-list">
                 <li :class="['menu-category-item', {'category-hidden': isHidden(item.name_en)}]"
@@ -12,7 +13,8 @@
                     :style="categoryManageItemStyle(item)"
                     @click="toggleCategoryHidden(item)"
                 >
-                    <div>{{ item.name }}<span class="count">{{ isHidden(item.name_en) ? '已隐藏' : '' }}</span></div>
+                    <div>{{ item.name }}</div>
+                    <img v-if="isHidden(item.name_en)" class="hidden-icon" :src="SVG_ICONS.tab_icons.contentHide" alt="已隐藏">
                 </li>
             </ul>
             <div class="menu-category-list category-operations-container">
@@ -42,9 +44,11 @@
                 <div @click="reverseCategorySelect" class="menu-btn">反选</div>
             </div>
 
-            <div class="manage-entry">
-                <span class="manage-entry-btn" @click="isManaging = true">显示管理</span>
-                <span v-if="hiddenCount > 0" class="manage-entry-tip">已隐藏 {{ hiddenCount }} 个类别</span>
+            <div class="category-manage-entry" @click="isManaging = true">
+                <img class="icon" :src="SVG_ICONS.tab_icons.category" alt="类别">
+                <div class="label">类别显示管理</div>
+                <div class="badge" v-if="hiddenCount > 0">已隐藏 {{ hiddenCount }}</div>
+                <div class="arrow">›</div>
             </div>
         </template>
     </MenuPanelContainer>
@@ -59,6 +63,7 @@ import {CategoryEntity} from "@/entity/Category.ts";
 import MenuPanelContainer from "@/framework/MenuPanelContainer.vue";
 import {useStatisticStore} from "@/pinia/useStatisticStore.ts";
 import {useUserConfigStore} from "@/pinia/useUserConfigStore.ts";
+import SVG_ICONS from "@/assets/icons/SVG_ICONS.ts";
 const projectStore = useProjectStore()
 const userConfigStore = useUserConfigStore()
 
@@ -161,25 +166,96 @@ function saveHiddenCategories(hidden: string[]){
 <style lang="scss" scoped>
 @use "../../../scss/plugin" as *;
 
-.menu-category-item.category-hidden{
-    opacity: 0.6;
-    text-decoration: line-through;
+@use "sass:color" as color;
+
+.menu-category-item{
+    .hidden-icon{
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 16px;
+        height: 16px;
+        opacity: 0.8;
+    }
+    &.category-hidden{
+        opacity: 0.55;
+        text-decoration: line-through;
+    }
 }
 
-.manage-entry{
+// 管理模式标题
+.category-manage-header{
+    margin-bottom: 20px;
+    .title{
+        font-size: $fz-title;
+        font-weight: bold;
+        color: white;
+    }
+    .subtitle{
+        margin-top: 5px;
+        font-size: $fz-small;
+        line-height: 1.5;
+        color: $text-menu-second;
+    }
+    .summary{
+        display: inline-block;
+        margin-top: 10px;
+        padding: 2px 10px;
+        font-size: $fz-small;
+        line-height: 20px;
+        color: $color-main;
+        border: 1px solid color.adjust($color-main, $alpha: -0.6);
+        border-radius: 20px;
+    }
+}
+
+// 进入管理模式的入口行
+.category-manage-entry{
+    @extend .btn-like;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    font-size: $fz-small;
-    .manage-entry-btn{
-        @extend .btn-like;
-        color: $color-main;
-        &:hover{
-            text-decoration: underline;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid $color-border-menu;
+    border-radius: 8px;
+    color: white;
+    transition: background-color 0.2s, border-color 0.2s;
+    .icon{
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+    }
+    .label{
+        flex-grow: 1;
+        font-size: $fz-main;
+    }
+    .badge{
+        flex-shrink: 0;
+        padding: 0 8px;
+        font-size: $fz-small;
+        line-height: 20px;
+        color: $text-title;
+        background-color: $color-main;
+        border-radius: 10px;
+    }
+    .arrow{
+        flex-shrink: 0;
+        font-size: 22px;
+        line-height: 1;
+        color: $text-menu-second;
+    }
+    &:hover{
+        border-color: $color-main;
+        background-color: color.adjust(white, $alpha: -0.95);
+        .arrow{
+            color: $color-main;
         }
     }
-    .manage-entry-tip{
-        color: $text-menu-second;
+}
+
+@media (prefers-color-scheme: dark) {
+    .category-manage-entry{
+        border-color: $dark-menu-border;
     }
 }
 </style>
