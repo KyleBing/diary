@@ -5,7 +5,7 @@
         </div>
         <div class="page-title">{{ title }}</div>
         <slot name="after-title"/>
-        <div class="page-subtitle">{{ subtitle }}</div>
+        <div class="page-subtitle" v-if="subtitle">{{ subtitle }}</div>
         <slot/>
     </div>
 </template>

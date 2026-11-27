@@ -1,18 +1,18 @@
 <template>
-    <PageHeader title="密码管理" subtitle="点击账号或密码即可复制">
-        <TabIcon @click="openAddForm" icon="添加" title="添加密码"/>
-    </PageHeader>
-    <MenuPanelContainer>
-        <div v-if="isLoading" class="pt-8 pb-8">
-            <Loading :loading="isLoading"/>
-        </div>
-        <div v-else>
-            <!-- 搜索与分组筛选 -->
-            <div class="password-toolbar" v-if="passwordList.length > 0">
-                <input class="password-search"
-                       v-model.trim="keyword"
-                       type="text"
-                       placeholder="搜索名称 / 网址 / 账号 / 备注">
+    <PageHeader title="密码管理">
+        <template #after-title>
+            <!-- 搜索 + 分组同一行：搜索固定普通宽度，分组横向滚动 -->
+            <div class="password-header-filters" v-if="!isLoading && passwordList.length > 0">
+                <div class="password-header-search">
+                    <input class="password-search"
+                           v-model.trim="keyword"
+                           type="text"
+                           placeholder="搜索">
+                    <span class="password-search-clear"
+                          v-show="keyword.length > 0"
+                          title="清空"
+                          @mousedown.prevent="keyword = ''">✕</span>
+                </div>
                 <div class="password-group-list" v-if="groupList.length > 0">
                     <div :class="['password-group-item', {active: groupActive === null}]"
                          @click="groupActive = null">全部<span class="count">{{ passwordList.length }}</span></div>
@@ -23,66 +23,60 @@
                     </div>
                 </div>
             </div>
-
+        </template>
+        <template v-if="!isSelectMode">
+            <TabIcon v-if="hasRevealablePasswords"
+                     @click="toggleRevealAll"
+                     :icon="isAllRevealed ? '内容隐藏' : '内容显示'"
+                     :title="isAllRevealed ? '隐藏全部密码' : '显示全部密码'"/>
+            <TabIcon v-if="passwordList.length > 0"
+                     @click="enterSelectMode"
+                     icon="编辑"
+                     title="多选"/>
+            <TabIcon @click="pickImportFile" icon="文件" title="导入 Google 密码 CSV"/>
+            <TabIcon @click="openAddForm" icon="添加" title="添加密码"/>
+        </template>
+        <!-- PC：操作进 header 右侧同一行；移动端样式里会整行换到下方 -->
+        <div class="password-batch-bar" v-else>
+            <span class="batch-count">已选 {{ selectedIds.size }}</span>
+            <div class="batch-actions">
+                <button type="button" class="batch-btn" @click="toggleSelectAll">
+                    {{ isAllFilteredSelected ? '取消全选' : '全选' }}
+                </button>
+                <button type="button" class="batch-btn primary" :disabled="selectedIds.size === 0" @click="openBatchGroup">改分组</button>
+                <button type="button" class="batch-btn danger" :disabled="selectedIds.size === 0 || isBatchActing" @click="batchDeleteSelected">删除</button>
+                <button type="button" class="batch-btn" @click="exitSelectMode">取消</button>
+            </div>
+        </div>
+    </PageHeader>
+    <input ref="refImportInput"
+           class="password-import-input"
+           type="file"
+           accept=".csv,text/csv"
+           @change="onImportFileChange">
+    <MenuPanelContainer>
+        <div v-if="isLoading" class="pt-8 pb-8">
+            <Loading :loading="isLoading"/>
+        </div>
+        <div v-else>
             <div class="password-list" v-if="passwordListFiltered.length > 0">
-                <div class="password-item" v-for="item in passwordListFiltered" :key="item.id">
-                    <div class="password-item-header">
-                        <div class="avatar" :style="avatarStyle(item.name)">{{ getAvatarText(item.name) }}</div>
-                        <div class="title-wrapper">
-                            <div class="name">
-                                {{ item.name }}
-                                <span class="group-tag" v-if="item.group_name">{{ item.group_name }}</span>
-                            </div>
-                            <a class="website" v-if="item.website"
-                               :href="getSafeUrl(item.website)" target="_blank" rel="noopener noreferrer">{{ item.website }}</a>
-                        </div>
-                        <div class="icon-actions">
-                            <div class="icon-action" title="编辑" @click="openEditForm(item)">
-                                <img :src="ICONS.edit" alt="编辑">
-                            </div>
-                            <div class="icon-action danger" title="删除" @click="deleteItem(item)">
-                                <img :src="ICONS.delete" alt="删除">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="password-item-body" v-if="item.username || item.has_password">
-                        <div class="field" v-if="item.username">
-                            <div class="label">账号</div>
-                            <div class="value copyable" title="点击复制账号" @click="copyText(item.username, '账号')">{{ item.username }}</div>
-                            <div class="icon-actions">
-                                <div class="icon-action" title="复制账号" @click="copyText(item.username, '账号')">
-                                    <img :src="ICONS.copy" alt="复制">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="field" v-if="item.has_password">
-                            <div class="label">密码</div>
-                            <div :class="['value', 'copyable', 'mono', {masked: revealedPasswords[item.id] === undefined}]"
-                                 title="点击复制密码" @click="copyPassword(item)">
-                                {{ revealedPasswords[item.id] ?? '••••••••' }}
-                            </div>
-                            <div class="icon-actions">
-                                <div class="icon-action"
-                                     :title="revealedPasswords[item.id] !== undefined ? '隐藏密码' : '显示密码'"
-                                     @click="toggleReveal(item)">
-                                    <img :src="revealedPasswords[item.id] !== undefined ? ICONS.contentHide : ICONS.contentShow" alt="显示">
-                                </div>
-                                <div class="icon-action" title="复制密码" @click="copyPassword(item)">
-                                    <img :src="ICONS.copy" alt="复制">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="note" v-if="item.note">{{ item.note }}</div>
-                </div>
+                <PasswordItem v-for="item in passwordListFiltered"
+                              :key="item.id"
+                              :item="item"
+                              :revealed-password="revealedPasswords[item.id]"
+                              :selectable="isSelectMode"
+                              :selected="selectedIds.has(item.id)"
+                              @edit="openEditForm"
+                              @delete="deleteItem"
+                              @reveal="onReveal"
+                              @hide="onHide"
+                              @toggle-select="onSelectItem"/>
             </div>
 
             <div v-else class="password-tip">
                 <template v-if="passwordList.length === 0">
                     <p>还没有保存任何密码</p>
-                    <p>点击右上角 “+” 添加第一条</p>
+                    <p>点击右上角 “+” 添加，或用文件夹图标导入 Google 密码 CSV</p>
                     <p class="password-tip-desc">密码在服务端加密存储，列表中默认隐藏，需要时点击显示或复制</p>
                 </template>
                 <p v-else>没有符合条件的条目</p>
@@ -160,6 +154,50 @@
             </div>
         </transition>
     </Teleport>
+
+    <!-- 批量改分组 -->
+    <Teleport to="body">
+        <transition enter-active-class="animated-fast fadeIn" leave-active-class="animated-fast fadeOut">
+            <div class="password-dialog-mask" v-if="isBatchGroupShowed" @mousedown.self="closeBatchGroup">
+                <form class="password-dialog password-dialog-compact" @submit.prevent="submitBatchGroup" @keydown.esc="closeBatchGroup">
+                    <div class="password-dialog-header">
+                        <div class="title">改分组（{{ selectedIds.size }} 条）</div>
+                        <div class="close-btn" title="关闭" @click="closeBatchGroup">
+                            <img :src="SVG_ICONS.tab_icons.close" alt="关闭">
+                        </div>
+                    </div>
+                    <div class="password-dialog-body">
+                        <div class="pv-field full">
+                            <label for="pv-batch-group">分组名称</label>
+                            <input v-model.trim="batchGroupName"
+                                   id="pv-batch-group"
+                                   ref="refBatchGroupInput"
+                                   type="text"
+                                   maxlength="50"
+                                   placeholder="留空则为未分组">
+                        </div>
+                        <div class="pv-field full">
+                            <label>快捷选择</label>
+                            <div class="password-group-list password-batch-group-picks">
+                                <div :class="['password-group-item', {active: batchGroupName === ''}]"
+                                     @click="batchGroupName = ''">未分组</div>
+                                <div :class="['password-group-item', {active: batchGroupName === group.name}]"
+                                     v-for="group in namedGroupList"
+                                     :key="group.name"
+                                     @click="batchGroupName = group.name">{{ group.name }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="password-dialog-footer">
+                        <button class="pv-btn" type="button" @click="closeBatchGroup">取消</button>
+                        <button class="pv-btn primary" type="submit" :disabled="isBatchActing">
+                            {{ isBatchActing ? '处理中...' : '确定' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </transition>
+    </Teleport>
 </template>
 
 <script lang="ts" setup>
@@ -170,25 +208,16 @@ import MenuPanelContainer from "@/framework/MenuPanelContainer.vue";
 import passwordVaultApi from "@/api/passwordVaultApi.ts"
 import {popMessage} from "@/utility.ts";
 import {computed, nextTick, onMounted, ref} from "vue";
-import {PasswordVaultDetailEntity, PasswordVaultEntity, PasswordVaultForm} from "@/view/PasswordVault/PasswordVault.ts";
+import {
+    parseGooglePasswordCsv,
+    PasswordVaultDetailEntity,
+    PasswordVaultEntity,
+    PasswordVaultForm,
+    PasswordVaultImportResult,
+    PasswordVaultRevealItem,
+} from "@/view/PasswordVault/PasswordVault.ts";
+import PasswordItem from "@/view/PasswordVault/PasswordItem.vue";
 import SVG_ICONS from "@/assets/icons/SVG_ICONS.ts";
-
-// 卡片内操作按钮统一用黑色图标，悬停反色由样式处理
-const ICONS = SVG_ICONS.tab_icons_black
-
-// 头像底色，按名称固定取色
-const AVATAR_COLORS = ['#007AFF', '#4CD964', '#FF9500', '#5856D6', '#FF2D70', '#5AC8FA', '#FF3B30', '#8BC34A', '#CC73E1', '#A2845E']
-function avatarStyle(name: string): string {
-    let hash = 0
-    for (const char of name) {
-        hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-    }
-    return `background-color: ${AVATAR_COLORS[hash % AVATAR_COLORS.length]}`
-}
-// 头像文字：取名称首个字符，英文转大写
-function getAvatarText(name: string): string {
-    return (Array.from(name.trim())[0] || '?').toUpperCase()
-}
 
 const isLoading = ref(false)
 const passwordList = ref<PasswordVaultEntity[]>([])
@@ -196,6 +225,19 @@ const keyword = ref('')
 const groupActive = ref<string | null>(null)   // null 表示全部分组
 // 已解密的密码缓存（id -> 明文），存在即表示当前为显示状态
 const revealedPasswords = ref<Record<number, string>>({})
+const isRevealAllLoading = ref(false)
+const isImporting = ref(false)
+const refImportInput = ref<HTMLInputElement>()
+
+// 多选
+const isSelectMode = ref(false)
+const selectedIds = ref<Set<number>>(new Set())
+// Shift 区间选择的锚点（最近一次非 Shift 点击）
+const selectAnchorId = ref<number | null>(null)
+const isBatchActing = ref(false)
+const isBatchGroupShowed = ref(false)
+const batchGroupName = ref('')
+const refBatchGroupInput = ref<HTMLInputElement>()
 
 onMounted(() => {
     isLoading.value = true
@@ -211,6 +253,21 @@ function getPasswordList(){
             // 当前分组已不存在时回到全部
             if (groupActive.value !== null && !groupList.value.some(item => item.name === groupActive.value)) {
                 groupActive.value = null
+            }
+            // 清理已删除条目的明文缓存与多选状态
+            const idSet = new Set(passwordList.value.map(item => item.id))
+            Object.keys(revealedPasswords.value).forEach(id => {
+                if (!idSet.has(Number(id))) delete revealedPasswords.value[Number(id)]
+            })
+            if (selectedIds.value.size > 0) {
+                const next = new Set<number>()
+                selectedIds.value.forEach(id => {
+                    if (idSet.has(id)) next.add(id)
+                })
+                selectedIds.value = next
+            }
+            if (selectAnchorId.value !== null && !idSet.has(selectAnchorId.value)) {
+                selectAnchorId.value = null
             }
         })
         .finally(() => {
@@ -235,6 +292,9 @@ const groupList = computed(() => {
         })
 })
 
+// 有名称的分组，供批量改分组快捷选择
+const namedGroupList = computed(() => groupList.value.filter(item => item.name))
+
 // 按分组、关键字筛选后的列表
 const passwordListFiltered = computed(() => {
     const kw = keyword.value.toLowerCase()
@@ -246,33 +306,120 @@ const passwordListFiltered = computed(() => {
     })
 })
 
-// 只允许 http(s) 链接，没有协议时补全 https://
-function getSafeUrl(url: string): string {
-    const value = url.trim()
-    if (/^https?:\/\//i.test(value)) return value
-    if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return '#'
-    return `https://${value}`
+// 当前筛选结果是否已全部选中
+const isAllFilteredSelected = computed(() => {
+    const list = passwordListFiltered.value
+    return list.length > 0 && list.every(item => selectedIds.value.has(item.id))
+})
+
+function enterSelectMode(){
+    isSelectMode.value = true
+    selectedIds.value = new Set()
+    selectAnchorId.value = null
 }
 
-// 复制文本到剪贴板，不支持 Clipboard API 时回退 execCommand
-async function copyText(text: string, label: string){
-    try {
-        await navigator.clipboard.writeText(text)
-    } catch {
-        const textarea = document.createElement('textarea')
-        textarea.value = text
-        textarea.style.position = 'fixed'
-        textarea.style.opacity = '0'
-        document.body.appendChild(textarea)
-        textarea.select()
-        const isSuccess = document.execCommand('copy')
-        document.body.removeChild(textarea)
-        if (!isSuccess) {
-            popMessage('warning', `${label}复制失败，请手动复制`, () => {}, 2)
+function exitSelectMode(){
+    isSelectMode.value = false
+    selectedIds.value = new Set()
+    selectAnchorId.value = null
+    closeBatchGroup()
+}
+
+// Ctrl/Cmd：叠加点选；Shift：按当前筛选列表做区间选择；普通点击：切换单条
+function onSelectItem(payload: {id: number, ctrlKey: boolean, metaKey: boolean, shiftKey: boolean}){
+    const {id, ctrlKey, metaKey, shiftKey} = payload
+    // 未进多选时，Ctrl/Cmd/Shift 点击直接进入多选
+    if (!isSelectMode.value) {
+        isSelectMode.value = true
+        selectedIds.value = new Set()
+        selectAnchorId.value = null
+    }
+
+    const list = passwordListFiltered.value
+    const index = list.findIndex(item => item.id === id)
+    if (index < 0) return
+
+    // Shift 区间：从锚点到当前项（基于筛选后的顺序）
+    if (shiftKey && selectAnchorId.value !== null) {
+        const anchorIndex = list.findIndex(item => item.id === selectAnchorId.value)
+        if (anchorIndex >= 0) {
+            const from = Math.min(anchorIndex, index)
+            const to = Math.max(anchorIndex, index)
+            // Ctrl/Cmd + Shift：在已有选中上追加区间；仅 Shift：选中替换为该区间
+            const next = (ctrlKey || metaKey) ? new Set(selectedIds.value) : new Set<number>()
+            for (let i = from; i <= to; i++) next.add(list[i].id)
+            selectedIds.value = next
             return
         }
     }
-    popMessage('success', `${label}已复制到剪贴板`, () => {}, 1)
+
+    const next = new Set(selectedIds.value)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    selectedIds.value = next
+    selectAnchorId.value = id
+}
+
+// 全选 / 取消全选：仅针对当前筛选结果
+function toggleSelectAll(){
+    if (isAllFilteredSelected.value) {
+        const next = new Set(selectedIds.value)
+        passwordListFiltered.value.forEach(item => next.delete(item.id))
+        selectedIds.value = next
+        return
+    }
+    const next = new Set(selectedIds.value)
+    passwordListFiltered.value.forEach(item => next.add(item.id))
+    selectedIds.value = next
+}
+
+function openBatchGroup(){
+    if (selectedIds.value.size === 0) return
+    batchGroupName.value = ''
+    isBatchGroupShowed.value = true
+    nextTick(() => refBatchGroupInput.value?.focus())
+}
+
+function closeBatchGroup(){
+    isBatchGroupShowed.value = false
+    batchGroupName.value = ''
+}
+
+async function submitBatchGroup(){
+    if (selectedIds.value.size === 0 || isBatchActing.value) return
+    const ids = Array.from(selectedIds.value)
+    const groupName = batchGroupName.value.trim()
+    isBatchActing.value = true
+    try {
+        const res = await passwordVaultApi.batchGroup({ids, group_name: groupName})
+        popMessage('success', res.message || `已更新 ${ids.length} 条`, () => {}, 1.5)
+        closeBatchGroup()
+        selectedIds.value = new Set()
+        getPasswordList()
+    } catch {
+        popMessage('danger', '改分组失败', () => {}, 2)
+    } finally {
+        isBatchActing.value = false
+    }
+}
+
+async function batchDeleteSelected(){
+    const count = selectedIds.value.size
+    if (count === 0 || isBatchActing.value) return
+    if (!window.confirm(`确定删除选中的 ${count} 条密码？删除后无法恢复`)) return
+    const ids = Array.from(selectedIds.value)
+    isBatchActing.value = true
+    try {
+        const res = await passwordVaultApi.batchDelete({ids})
+        ids.forEach(id => delete revealedPasswords.value[id])
+        popMessage('success', res.message || `已删除 ${count} 条`, () => {}, 1.5)
+        selectedIds.value = new Set()
+        getPasswordList()
+    } catch {
+        popMessage('danger', '批量删除失败', () => {}, 2)
+    } finally {
+        isBatchActing.value = false
+    }
 }
 
 // 获取单条明文密码
@@ -282,19 +429,80 @@ function fetchPassword(id: number): Promise<string> {
         .then(res => (res.data as PasswordVaultDetailEntity).password || '')
 }
 
-async function copyPassword(item: PasswordVaultEntity){
-    const cached = revealedPasswords.value[item.id]
-    const password = cached !== undefined ? cached : await fetchPassword(item.id)
-    await copyText(password, '密码')
+// 列表中是否存在可显隐的密码条目
+const hasRevealablePasswords = computed(() =>
+    passwordList.value.some(item => item.has_password)
+)
+
+// 有密码的条目是否全部处于显示状态
+const isAllRevealed = computed(() => {
+    const withPassword = passwordList.value.filter(item => item.has_password)
+    return withPassword.length > 0
+        && withPassword.every(item => revealedPasswords.value[item.id] !== undefined)
+})
+
+function onReveal(id: number, password: string){
+    revealedPasswords.value[id] = password
 }
 
-// 切换显示 / 隐藏明文密码
-async function toggleReveal(item: PasswordVaultEntity){
-    if (revealedPasswords.value[item.id] !== undefined) {
-        delete revealedPasswords.value[item.id]
+function onHide(id: number){
+    delete revealedPasswords.value[id]
+}
+
+// 一键显示 / 隐藏全部密码（显示时走批量接口，避免 N 次 detail）
+async function toggleRevealAll(){
+    if (isRevealAllLoading.value) return
+    if (isAllRevealed.value) {
+        revealedPasswords.value = {}
         return
     }
-    revealedPasswords.value[item.id] = await fetchPassword(item.id)
+    isRevealAllLoading.value = true
+    try {
+        const res = await passwordVaultApi.revealAll()
+        const list = (res.data || []) as PasswordVaultRevealItem[]
+        const next: Record<number, string> = {}
+        list.forEach(item => {
+            next[item.id] = item.password || ''
+        })
+        revealedPasswords.value = next
+    } finally {
+        isRevealAllLoading.value = false
+    }
+}
+
+// 触发隐藏的文件选择，导入 Google / Chrome 导出的 CSV
+function pickImportFile(){
+    if (isImporting.value) return
+    if (refImportInput.value) refImportInput.value.value = ''
+    refImportInput.value?.click()
+}
+
+async function onImportFileChange(event: Event){
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+    isImporting.value = true
+    try {
+        const text = await file.text()
+        const items = parseGooglePasswordCsv(text)
+        if (items.length === 0) {
+            popMessage('warning', '未识别到有效密码条目，请确认是 Google / Chrome 导出的 CSV', () => {}, 3)
+            return
+        }
+        if (!window.confirm(`将导入 ${items.length} 条密码到分组「Google」，是否继续？\n导入后请尽快删除本地 CSV 文件。`)) return
+        const res = await passwordVaultApi.importBatch({items, group_name: 'Google'})
+        const result = (res.data || {}) as PasswordVaultImportResult
+        const imported = result.imported ?? items.length
+        const skipped = result.skipped ?? 0
+        popMessage('success', skipped > 0 ? `已导入 ${imported} 条，跳过 ${skipped} 条` : `已导入 ${imported} 条`, () => {}, 2)
+        groupActive.value = 'Google'
+        getPasswordList()
+    } catch {
+        popMessage('danger', '导入失败，请稍后重试', () => {}, 2)
+    } finally {
+        isImporting.value = false
+        if (refImportInput.value) refImportInput.value.value = ''
+    }
 }
 
 function deleteItem(item: PasswordVaultEntity){
@@ -394,9 +602,8 @@ function submitForm(){
     request
         .then(res => {
             popMessage('success', res.message, () => {}, 1)
-            if (requestData.id) {
-                delete revealedPasswords.value[requestData.id]
-            }
+            // 编辑后清空该条明文，避免展示过期密码
+            if (requestData.id) delete revealedPasswords.value[requestData.id]
             closeForm()
             getPasswordList()
         })
@@ -407,5 +614,17 @@ function submitForm(){
 </script>
 
 <style scoped lang="scss">
+@use "../../scss/plugin" as *;
 @use "password-vault" as *;
+
+// 多选时移动端放宽 header 高度，让操作条能换到第二行
+@media (max-width: $grid-separate-width-sm) {
+  :deep(.page-header){
+    height: auto;
+    min-height: $height-navbar;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0;
+  }
+}
 </style>
