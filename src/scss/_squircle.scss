@@ -1,0 +1,33 @@
+// 全站圆角矩形使用 squircle；正圆元素单独保持 round
+*,
+*::before,
+*::after {
+  corner-shape: squircle;
+}
+
+// 正圆 / 圆点 / 圆形头像不使用 squircle
+.icon-btn,
+.icon-btn:active img,
+.avatar,
+.body-login .logo,
+.password-search-clear,
+.indicator-list-item,
+.bill-day-popup-x,
+.button-date-change,
+.weather-selector .weather,
+.navbar-category-list-item .dot,
+.export-category-item .dot,
+.diary-calendar-item > i,
+input[type="radio"],
+input[type="checkbox"],
+.switch,
+label.switch,
+.switch::before,
+.switch::after,
+label.switch::before,
+label.switch::after,
+input[type="checkbox"] + label.switch::before,
+input[type="checkbox"]:checked + label.switch::before,
+::-webkit-scrollbar-thumb {
+  corner-shape: round;
+}
