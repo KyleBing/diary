@@ -83,6 +83,10 @@
                     <TabIcon icon="密码" title="密码管理"/>
                 </div>
                 <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
+                     @click="goToPage('Screenplay')">
+                    <TabIcon icon="剧本" title="剧本"/>
+                </div>
+                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
                      @click="goToPage('Bill')">
                     <TabIcon icon="账单简单"/>
                 </div>

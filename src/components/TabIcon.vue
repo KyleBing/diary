@@ -39,6 +39,7 @@ const props = withDefaults(defineProps<{
         | '其它'
         | '银行卡'
         | '密码'
+        | '剧本'
         | '文件'
         | '待办'
         | '待办-显示'
@@ -115,6 +116,7 @@ const iconMap = computed(() => {
     iconMap.set('其它', ICONS.tab_icons.others)
     iconMap.set('银行卡', ICONS.tab_icons.card)
     iconMap.set('密码', ICONS.tab_icons.key)
+    iconMap.set('剧本', ICONS.tab_icons.script)
     iconMap.set('文件', ICONS.tab_icons.folder)
     iconMap.set('待办', ICONS.tab_icons.todo)
     iconMap.set('待办-显示', ICONS.tab_icons.todoActive)

@@ -232,6 +232,18 @@ const MENU_LIST = [
         }
     },
     {
+        name: '剧本',
+        isShowInMobile: true,
+        isShowInPC: false,
+        isNeedAdmin: false,
+        icon: SVG_ICONS.tab_icons.script,
+        insideComponent: null,
+        addOnText: null,
+        onClick: () => {
+            goToPage('Screenplay')
+        }
+    },
+    {
         name: '文件',
         isShowInMobile: true,
         isShowInPC: true,

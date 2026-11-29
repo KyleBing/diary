@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="45px" height="45px" viewBox="0 0 45 45" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>tab / script_black</title>
+    <g id="tab-/-script_black" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect stroke="#4A4A4A" stroke-width="2" x="11" y="20" width="23" height="14" rx="1.5"></rect>
+        <g stroke="#4A4A4A" stroke-width="2" transform="translate(22.000000, 15.000000) rotate(-12.000000) translate(-22.000000, -15.000000) ">
+            <rect x="10.5" y="12.5" width="23" height="5" rx="1"></rect>
+            <line x1="16" y1="12.5" x2="19" y2="17.5" stroke-linecap="round"></line>
+            <line x1="22" y1="12.5" x2="25" y2="17.5" stroke-linecap="round"></line>
+            <line x1="28" y1="12.5" x2="31" y2="17.5" stroke-linecap="round"></line>
+        </g>
+        <line x1="15" y1="25" x2="30" y2="25" stroke="#4A4A4A" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="15" y1="29.5" x2="24" y2="29.5" stroke="#4A4A4A" stroke-width="2" stroke-linecap="round"></line>
+    </g>
+</svg>

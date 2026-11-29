@@ -22,6 +22,7 @@ import tab_list_detail from "./tab/list_detail.svg?url"
 import tab_list_waterfall from "./tab/waterfall.svg?url"
 import tab_statistics from "./tab/statistics.svg?url"
 import tab_key from "./tab/key.svg?url"
+import tab_script from "./tab/script.svg?url"
 import tab_folder from "./tab/folder.svg?url"
 import tab_todo from "./tab/todo.svg?url"
 import tab_todo_active from "./tab/todo_active.svg?url"
@@ -61,6 +62,7 @@ import tab_list_detail_black from "./tab/list_detail_black.svg?url"
 import tab_list_waterfall_black from "./tab/waterfall_black.svg?url"
 import tab_statistics_black from "./tab/statistics_black.svg?url"
 import tab_key_black from "./tab/key_black.svg?url"
+import tab_script_black from "./tab/script_black.svg?url"
 import tab_folder_black from "./tab/folder_black.svg?url"
 import tab_todo_black from "./tab/todo_black.svg?url"
 import tab_todo_active_black from "./tab/todo_active_black.svg?url"
@@ -205,6 +207,7 @@ export default {
         calendar_active: tab_calendar_active,
         statistics: tab_statistics,
         key: tab_key,
+        script: tab_script,
         folder: tab_folder,
         todo: tab_todo,
         todoActive: tab_todo_active,
@@ -245,6 +248,7 @@ export default {
         calendar_active: tab_calendar_black_active,
         statistics: tab_statistics_black,
         key: tab_key_black,
+        script: tab_script_black,
         folder: tab_folder_black,
         todo: tab_todo_black,
         todoActive: tab_todo_active_black,

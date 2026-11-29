@@ -1,0 +1,257 @@
+// 剧本纸张排版：尺寸与 screenplayParser.ts 中 SP_LAYOUT 对应
+$sp-page-width: 794px;
+$sp-page-height: 1123px;
+$sp-line: 24px;
+$sp-font-size: 15px;
+$sp-pad-top: 96px;
+$sp-pad-right: 96px;
+$sp-pad-left: 144px;
+$sp-font: "Courier Prime", "Courier New", Courier, "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+
+.sp-viewport{
+  background-color: #e9e9ec;
+  padding: 24px 0;
+  &.scrollable{
+    height: 100%;
+    overflow-y: auto;
+  }
+  &.interactive{
+    .sp-el, .sp-character, .sp-parenthetical, .sp-dialogue-text{
+      cursor: pointer;
+    }
+  }
+}
+
+.sp-pages{
+  // 作为 offsetParent，便于计算元素位置
+  position: relative;
+  width: $sp-page-width;
+  margin: 0 auto;
+}
+
+.sp-page{
+  position: relative;
+  box-sizing: border-box;
+  width: $sp-page-width;
+  min-height: $sp-page-height;
+  margin: 0 auto 24px;
+  padding: $sp-pad-top $sp-pad-right $sp-pad-top $sp-pad-left;
+  background-color: white;
+  color: #111;
+  font-family: $sp-font;
+  font-size: $sp-font-size;
+  line-height: $sp-line;
+  text-align: left;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  &:last-child{
+    margin-bottom: 0;
+  }
+  strong{ font-weight: bold; }
+  em{ font-style: italic; }
+  u{ text-decoration: underline; }
+}
+
+.sp-page-number{
+  position: absolute;
+  top: 48px;
+  right: $sp-pad-right;
+  font-size: $sp-font-size;
+}
+
+// 元素
+.sp-el, .sp-dialogue-row{
+  position: relative;
+  border-radius: 2px;
+  &.gap{
+    margin-top: $sp-line;
+  }
+  &.active{
+    // 与编辑器光标位置对应的块
+    background-color: rgba(255, 204, 0, 0.16);
+    box-shadow: -8px 0 0 rgba(255, 204, 0, 0.16), 8px 0 0 rgba(255, 204, 0, 0.16);
+  }
+}
+.sp-scene{
+  font-weight: bold;
+}
+.sp-scene-number{
+  position: absolute;
+  top: 0;
+  font-weight: bold;
+  &.left{
+    left: -72px;
+  }
+  &.right{
+    right: -60px;
+  }
+}
+.sp-action{
+  white-space: pre-wrap;
+}
+.sp-transition{
+  text-align: right;
+}
+.sp-centered{
+  text-align: center;
+}
+.sp-lyric{
+  font-style: italic;
+  padding-left: 96px;
+}
+.sp-section{
+  color: #b26b00;
+  font-weight: bold;
+  &.level-1{ font-size: 18px; }
+}
+.sp-synopsis{
+  color: #3f7f3f;
+  font-style: italic;
+}
+.sp-note{
+  color: #2a6fa0;
+}
+.sp-inline-note{
+  color: #2a6fa0;
+  background-color: #eaf4fb;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+// 对白：角色 3.7in、括号 3.1in、台词 2.5in（相对纸边）
+.sp-character{
+  padding-left: 211px;
+  white-space: nowrap;
+}
+.sp-character-ext{
+  margin-left: 2px;
+}
+.sp-parenthetical{
+  margin-left: 154px;
+  width: 200px;
+}
+.sp-dialogue-text{
+  margin-left: 96px;
+  width: 336px;
+}
+.sp-dialogue-row.dual{
+  display: flex;
+  gap: 20px;
+  .sp-dialogue{
+    flex: 1;
+    min-width: 0;
+  }
+  .sp-character{
+    padding-left: 70px;
+  }
+  .sp-parenthetical{
+    margin-left: 35px;
+    width: 170px;
+  }
+  .sp-dialogue-text{
+    margin-left: 0;
+    width: auto;
+  }
+}
+
+// 标题页
+.sp-title-page{
+  display: flex;
+  flex-direction: column;
+  .sp-title-main{
+    flex-grow: 1;
+    padding-top: 300px;
+    text-align: center;
+    margin-left: -24px;
+  }
+  .sp-title{
+    font-size: 30px;
+    line-height: 44px;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  .sp-title-genre{
+    margin-top: $sp-line;
+  }
+  .sp-title-credit{
+    margin-top: $sp-line * 3;
+  }
+  .sp-title-author{
+    margin-top: $sp-line;
+    font-size: 17px;
+  }
+  .sp-title-footer{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    white-space: pre-wrap;
+  }
+}
+
+// 梗概页 / 人物表
+.sp-extra-page{
+  .sp-extra-title{
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: $sp-line * 2;
+  }
+  .sp-logline{
+    font-weight: bold;
+    margin-bottom: $sp-line;
+  }
+  .sp-synopsis-text{
+    text-indent: 2em;
+    margin-bottom: $sp-line * 0.5;
+  }
+  .sp-cast-list{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: $sp-line * 0.5;
+  }
+}
+
+// 打印：去掉阴影与背景，每张纸一页（@page 在打印 iframe 中单独注入）
+@media print{
+  html, body.sp-print-body{
+    margin: 0;
+    padding: 0;
+    background: white !important;
+  }
+  .sp-viewport{
+    background: none;
+    padding: 0;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .sp-pages{
+    zoom: 1 !important;
+  }
+  .sp-page{
+    margin: 0;
+    box-shadow: none;
+    height: $sp-page-height;
+    min-height: $sp-page-height;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    &:last-child{
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+  .sp-el.active, .sp-dialogue-row.active{
+    background: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sp-viewport{
+    background-color: #1f1f22;
+  }
+  .sp-page{
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+  }
+}

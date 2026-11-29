@@ -75,6 +75,10 @@ const routes: RouteRecordRaw[] = [
     {name: 'BillCandidateList',    path: '/bill/candidates',   component: () => import('@/view/Bill/BillCandidateList.vue'), meta: {seo: {title: '账单候选', index: false}} },
     {name: 'BankCard',             path: '/bank-card',         component: () => import('@/view/BankCard/BankCardList.vue'), meta: {seo: {title: '银行卡', path: 'bank-card', index: false}}  },
     {name: 'PasswordVault',        path: '/password-vault',    component: () => import('@/view/PasswordVault/PasswordVaultList.vue'), meta: {seo: {title: '密码管理', path: 'password-vault', index: false}}  },
+    {name: 'Screenplay',           path: '/screenplay',        component: () => import('@/view/Screenplay/ScreenplayList.vue'), meta: {seo: {title: '剧本', path: 'screenplay', index: false}}  },
+    // 新建与编辑共用一条路由，保存新剧本后替换 id 时不重建组件
+    {name: 'ScreenplayEdit',       path: '/screenplay/edit/:id?', component: () => import('@/view/Screenplay/ScreenplayEditor.vue'), meta: {seo: {title: '编辑剧本', index: false}}  },
+    {name: 'ScreenplayRead',       path: '/screenplay/read/:id',  component: () => import('@/view/Screenplay/ScreenplayRead.vue'), meta: {seo: {title: '阅读剧本', index: false}}  },
     {name: 'Invitation',           path: '/invitation',        component: () => import('@/view/Invitation/InvitationList.vue'), meta: {seo: {title: '邀请', path: 'invitation', index: false}}  },
     {name: 'NotFound',             path: '/:pathMatch(.*)*',   component: NotFound_404, meta: {seo: {title: '页面不存在', index: false}}}
 ]
