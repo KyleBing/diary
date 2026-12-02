@@ -1,30 +1,58 @@
 <template>
     <div class="bill-imp">
-        <div class="bill-imp-bar">
+        <input ref="fileInput" class="bill-imp-file" type="file" accept=".csv,text/csv" @change="onFileChange">
+        <Teleport v-if="headerReady" to="#bill-header-import-tabs">
             <div class="bill-imp-tabs">
+                <i class="bill-imp-tabs-thumb" :style="{ transform: `translateX(${tabIndex * 100}%)` }"/>
                 <button type="button" :class="{checked: activeTab === 'preview'}" @click="activeTab = 'preview'">上传与预览</button>
                 <button type="button" :class="{checked: activeTab === 'aliases'}" @click="activeTab = 'aliases'">别名管理</button>
                 <button type="button" :class="{checked: activeTab === 'batches'}" @click="activeTab = 'batches'">导入记录</button>
             </div>
-            <div class="bill-imp-actions">
-                <template v-if="activeTab === 'preview'">
-                    <input ref="fileInput" class="bill-imp-file" type="file" accept=".csv,text/csv" @change="onFileChange">
-                    <ButtonSmall @click="pickFile">{{ currentFile ? currentFile.name : '选择 CSV' }}</ButtonSmall>
-                    <ButtonSmall @click="uploadFile">{{ uploading ? '上传中…' : '上传并预览' }}</ButtonSmall>
-                    <ButtonSmall v-if="batchId" @click="refreshPreview">{{ previewing ? '刷新中…' : '刷新预览' }}</ButtonSmall>
-                    <ButtonSmall v-if="batchId" @click="seedFromUnmapped">{{ seeding ? '生成中…' : '从未识别生成草稿' }}</ButtonSmall>
-                    <ButtonSmall v-if="batchId" @click="doApply">{{ applying ? '写入中…' : '写入日记账单' }}</ButtonSmall>
-                </template>
-                <template v-else-if="activeTab === 'aliases'">
-                    <ButtonSmall @click="addRule">新增规则</ButtonSmall>
-                    <ButtonSmall @click="loadAliases">重新加载</ButtonSmall>
-                    <ButtonSmall @click="saveAliases">{{ aliasSaving ? '保存中…' : '保存别名' }}</ButtonSmall>
-                </template>
-                <template v-else>
-                    <ButtonSmall @click="loadBatches">{{ batchLoading ? '刷新中…' : '刷新' }}</ButtonSmall>
-                </template>
+        </Teleport>
+        <Teleport v-if="headerReady" to="#bill-header-import-actions">
+            <div class="bill-imp-header">
+                <div class="bill-imp-hint">{{ tabHint }}</div>
+                <div class="bill-imp-actions">
+                    <template v-if="activeTab === 'preview'">
+                        <div class="bill-imp-btn-group">
+                            <ButtonSmall
+                                class="bill-imp-btn bill-imp-btn-file"
+                                :title="currentFile?.name || '选择 CSV'"
+                                @click="pickFile"
+                            >{{ fileButtonLabel }}</ButtonSmall>
+                            <ButtonSmall class="bill-imp-btn bill-imp-btn-primary" @click="uploadFile">
+                                {{ uploading ? '上传中…' : '上传并预览' }}
+                            </ButtonSmall>
+                        </div>
+                        <div v-if="batchId" class="bill-imp-btn-group">
+                            <ButtonSmall class="bill-imp-btn" @click="refreshPreview">{{ previewing ? '刷新中…' : '刷新预览' }}</ButtonSmall>
+                            <ButtonSmall class="bill-imp-btn" title="从未识别条目生成别名草稿" @click="seedFromUnmapped">{{ seeding ? '生成中…' : '生成草稿' }}</ButtonSmall>
+                        </div>
+                        <div v-if="batchId" class="bill-imp-btn-group">
+                            <ButtonSmall class="bill-imp-btn bill-imp-btn-primary" @click="doApply">
+                                {{ applying ? '写入中…' : '写入日记账单' }}
+                            </ButtonSmall>
+                        </div>
+                    </template>
+                    <template v-else-if="activeTab === 'aliases'">
+                        <div class="bill-imp-btn-group">
+                            <ButtonSmall class="bill-imp-btn" @click="addRule">新增规则</ButtonSmall>
+                            <ButtonSmall class="bill-imp-btn" @click="loadAliases">重新加载</ButtonSmall>
+                        </div>
+                        <div class="bill-imp-btn-group">
+                            <ButtonSmall class="bill-imp-btn bill-imp-btn-primary" @click="saveAliases">
+                                {{ aliasSaving ? '保存中…' : '保存别名' }}
+                            </ButtonSmall>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <div class="bill-imp-btn-group">
+                            <ButtonSmall class="bill-imp-btn" @click="loadBatches">{{ batchLoading ? '刷新中…' : '刷新列表' }}</ButtonSmall>
+                        </div>
+                    </template>
+                </div>
             </div>
-        </div>
+        </Teleport>
 
         <div v-if="activeTab === 'preview'" class="bill-imp-body">
             <div v-if="batchId" class="bill-imp-meta">
@@ -77,16 +105,20 @@
                     <h4>未识别</h4>
                     <div class="bill-imp-scroll">
                         <table>
-                            <tr>
-                                <th>日期</th><th>金额</th><th>对方</th><th>商品</th>
-                            </tr>
-                            <tr v-if="filteredUnmapped.length === 0"><td colspan="4">（无）</td></tr>
-                            <tr v-for="(row, index) in filteredUnmapped" :key="'u' + index">
-                                <td>{{ String(row.date).slice(0, 10) }}</td>
-                                <td class="num">{{ formatAmt(row.amount) }}</td>
-                                <td>{{ row.who }}</td>
-                                <td>{{ row.product }}</td>
-                            </tr>
+                            <thead>
+                                <tr>
+                                    <th>日期</th><th>金额</th><th>对方</th><th>商品</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="filteredUnmapped.length === 0"><td colspan="4">（无）</td></tr>
+                                <tr v-for="(row, index) in filteredUnmapped" :key="'u' + index">
+                                    <td>{{ String(row.date).slice(0, 10) }}</td>
+                                    <td class="num">{{ formatAmt(row.amount) }}</td>
+                                    <td>{{ row.who }}</td>
+                                    <td>{{ row.product }}</td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </section>
@@ -94,17 +126,21 @@
                     <h4>已跳过</h4>
                     <div class="bill-imp-scroll">
                         <table>
-                            <tr>
-                                <th>日期</th><th>原因</th><th>金额</th><th>对方</th><th>商品</th>
-                            </tr>
-                            <tr v-if="filteredSkip.length === 0"><td colspan="5">（无）</td></tr>
-                            <tr v-for="(row, index) in filteredSkip" :key="'s' + index">
-                                <td>{{ String(row.date).slice(0, 10) }}</td>
-                                <td>{{ row.reason }}</td>
-                                <td class="num">{{ formatAmt(row.amount) }}</td>
-                                <td>{{ row.who }}</td>
-                                <td>{{ row.product }}</td>
-                            </tr>
+                            <thead>
+                                <tr>
+                                    <th>日期</th><th>原因</th><th>金额</th><th>对方</th><th>商品</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="filteredSkip.length === 0"><td colspan="5">（无）</td></tr>
+                                <tr v-for="(row, index) in filteredSkip" :key="'s' + index">
+                                    <td>{{ String(row.date).slice(0, 10) }}</td>
+                                    <td>{{ row.reason }}</td>
+                                    <td class="num">{{ formatAmt(row.amount) }}</td>
+                                    <td>{{ row.who }}</td>
+                                    <td>{{ row.product }}</td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </section>
@@ -112,68 +148,75 @@
             <div v-if="!batchId" class="bill-imp-empty">选择支付宝交易明细 CSV，再点上传并预览。</div>
         </div>
 
-        <div v-else-if="activeTab === 'aliases'" class="bill-imp-body">
-            <div class="bill-imp-alias-hint">别名只属于当前账号，按你自己的短名称维护，不会共享给其他用户。</div>
+        <div v-else-if="activeTab === 'aliases'" class="bill-imp-body bill-imp-body-flush">
             <div class="bill-imp-scroll bill-imp-alias">
                 <table>
-                    <tr>
-                        <th>#</th>
-                        <th>参考时间</th>
-                        <th>参考金额</th>
-                        <th>参考对方 / 商品</th>
-                        <th>匹配词（逗号分隔）</th>
-                        <th>短名称</th>
-                        <th>餐次门店</th>
-                        <th>商品限定</th>
-                        <th>待确认</th>
-                        <th>大额</th>
-                        <th></th>
-                    </tr>
-                    <tr v-for="(row, index) in aliasRules" :key="index">
-                        <td>{{ index + 1 }}</td>
-                        <td class="muted">{{ displayRef(row).when || '—' }}</td>
-                        <td class="num muted">{{ displayRef(row).when ? formatAmt(displayRef(row).amount) : '—' }}</td>
-                        <td class="muted" :title="ruleRefTip(row)">{{ ruleRefLabel(row) }}</td>
-                        <td><input v-model="row.matchText" placeholder="商户名,分店名"></td>
-                        <td><input v-model="row.name"></td>
-                        <td><input v-model="row.meal_place" placeholder="店名"></td>
-                        <td><input v-model="row.whenProductText" placeholder="可选，逗号分隔"></td>
-                        <td class="center">
-                            <input :id="'bill-imp-guess-' + index" v-model="row.guess" type="checkbox">
-                            <label class="switch" :for="'bill-imp-guess-' + index"></label>
-                        </td>
-                        <td class="center">
-                            <input :id="'bill-imp-confirm-' + index" v-model="row.confirm" type="checkbox">
-                            <label class="switch" :for="'bill-imp-confirm-' + index"></label>
-                        </td>
-                        <td><button type="button" class="bill-imp-del" @click="aliasRules.splice(index, 1)">删除</button></td>
-                    </tr>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>参考时间</th>
+                            <th>参考金额</th>
+                            <th>参考对方 / 商品</th>
+                            <th>匹配词（逗号分隔）</th>
+                            <th>短名称</th>
+                            <th>餐次门店</th>
+                            <th>商品限定</th>
+                            <th>待确认</th>
+                            <th>大额</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(row, index) in aliasRules" :key="index">
+                            <td>{{ index + 1 }}</td>
+                            <td class="muted">{{ displayRef(row).when || '—' }}</td>
+                            <td class="num muted">{{ displayRef(row).when ? formatAmt(displayRef(row).amount) : '—' }}</td>
+                            <td class="muted" :title="ruleRefTip(row)">{{ ruleRefLabel(row) }}</td>
+                            <td><input class="bill-imp-match" v-model="row.matchText" placeholder="商户名,分店名"></td>
+                            <td><input v-model="row.name"></td>
+                            <td><input v-model="row.meal_place" placeholder="店名"></td>
+                            <td><input v-model="row.whenProductText" placeholder="可选，逗号分隔"></td>
+                            <td class="center">
+                                <input :id="'bill-imp-guess-' + index" v-model="row.guess" type="checkbox">
+                                <label class="switch" :for="'bill-imp-guess-' + index"></label>
+                            </td>
+                            <td class="center">
+                                <input :id="'bill-imp-confirm-' + index" v-model="row.confirm" type="checkbox">
+                                <label class="switch" :for="'bill-imp-confirm-' + index"></label>
+                            </td>
+                            <td><button type="button" class="bill-imp-del" @click="aliasRules.splice(index, 1)">删除</button></td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
         </div>
 
-        <div v-else class="bill-imp-body">
-            <div class="bill-imp-scroll">
+        <div v-else class="bill-imp-body bill-imp-body-flush">
+            <div class="bill-imp-scroll bill-imp-batches">
                 <table>
-                    <tr>
-                        <th>ID</th><th>文件名</th><th>区间</th><th>笔数</th><th>可写</th><th>未识别</th><th>已写</th><th>状态</th><th>上传时间</th><th></th>
-                    </tr>
-                    <tr v-if="batchList.length === 0"><td colspan="10">还没有导入记录</td></tr>
-                    <tr v-for="row in batchList" :key="row.id">
-                        <td>{{ row.id }}</td>
-                        <td>{{ row.filename }}</td>
-                        <td>{{ periodText(row) }}</td>
-                        <td class="num">{{ row.row_count }}</td>
-                        <td class="num">{{ row.ready_count }}</td>
-                        <td class="num">{{ row.unmapped_count }}</td>
-                        <td class="num">{{ row.applied_count }}</td>
-                        <td>{{ statusLabel(row.status) }}</td>
-                        <td>{{ row.date_init }}</td>
-                        <td class="ops">
-                            <button type="button" @click="openBatch(row.id)">预览</button>
-                            <button type="button" @click="showOrders(row.id)">订单</button>
-                        </td>
-                    </tr>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>文件名</th><th>区间</th><th>笔数</th><th>可写</th><th>未识别</th><th>已写</th><th>状态</th><th>上传时间</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="batchList.length === 0"><td colspan="10">还没有导入记录</td></tr>
+                        <tr v-for="row in batchList" :key="row.id">
+                            <td>{{ row.id }}</td>
+                            <td>{{ row.filename }}</td>
+                            <td>{{ periodText(row) }}</td>
+                            <td class="num">{{ row.row_count }}</td>
+                            <td class="num">{{ row.ready_count }}</td>
+                            <td class="num">{{ row.unmapped_count }}</td>
+                            <td class="num">{{ row.applied_count }}</td>
+                            <td>{{ statusLabel(row.status) }}</td>
+                            <td>{{ row.date_init }}</td>
+                            <td class="ops">
+                                <button type="button" @click="openBatch(row.id)">预览</button>
+                                <button type="button" @click="showOrders(row.id)">订单</button>
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -183,14 +226,18 @@
                 <div class="bill-imp-dialog-title">已写入订单</div>
                 <div class="bill-imp-scroll">
                     <table>
-                        <tr><th>订单号</th><th>日期</th><th>名称</th><th>金额</th></tr>
-                        <tr v-if="orderList.length === 0"><td colspan="4">（无）</td></tr>
-                        <tr v-for="row in orderList" :key="row.order_id">
-                            <td>{{ row.order_id }}</td>
-                            <td>{{ String(row.bill_date || '').slice(0, 10) }}</td>
-                            <td>{{ row.name }}</td>
-                            <td class="num">{{ row.amount }}</td>
-                        </tr>
+                        <thead>
+                            <tr><th>订单号</th><th>日期</th><th>名称</th><th>金额</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr v-if="orderList.length === 0"><td colspan="4">（无）</td></tr>
+                            <tr v-for="row in orderList" :key="row.order_id">
+                                <td>{{ row.order_id }}</td>
+                                <td>{{ String(row.bill_date || '').slice(0, 10) }}</td>
+                                <td>{{ row.name }}</td>
+                                <td class="num">{{ row.amount }}</td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
                 <ButtonSmall @click="ordersVisible = false">关闭</ButtonSmall>
@@ -203,7 +250,7 @@
 import billImportApi, {BillImportAliasConfig, BillImportDayLine, BillImportItem, BillImportRule} from "@/api/billImportApi.ts"
 import ButtonSmall from "@/components/ButtonSmall.vue"
 import {popMessage} from "@/utility.ts"
-import {computed, onMounted, ref, watch} from "vue"
+import {computed, nextTick, onMounted, ref, watch} from "vue"
 
 interface EditableRule extends BillImportRule {
     matchText: string
@@ -219,9 +266,32 @@ interface RuleRef {
     count: number
 }
 
+const TAB_ORDER = ['preview', 'aliases', 'batches'] as const
 const activeTab = ref<'preview' | 'aliases' | 'batches'>('preview')
+const tabIndex = computed(() => {
+    const index = TAB_ORDER.indexOf(activeTab.value)
+    return index < 0 ? 0 : index
+})
+const tabHint = computed(() => {
+    if (activeTab.value === 'aliases') {
+        return '别名只属于当前账号，按你自己的短名称维护，不会共享给其他用户。'
+    }
+    if (activeTab.value === 'batches') {
+        return '查看历史上传批次，可重新打开预览或查看已写入订单。'
+    }
+    return '选择支付宝交易明细 CSV，再点上传并预览。'
+})
+const headerReady = ref(false)
 const fileInput = ref<HTMLInputElement>()
 const currentFile = ref<File | null>(null)
+const fileButtonLabel = computed(() => {
+    const name = currentFile.value?.name
+    if (!name) return '选择 CSV'
+    if (name.length <= 18) return name
+    const extIndex = name.lastIndexOf('.')
+    const ext = extIndex > 0 ? name.slice(extIndex) : ''
+    return `${name.slice(0, 12)}…${ext}`
+})
 const uploading = ref(false)
 const previewing = ref(false)
 const seeding = ref(false)
@@ -566,6 +636,12 @@ watch(activeTab, tab => {
 })
 
 onMounted(() => {
+    nextTick(() => {
+        headerReady.value = Boolean(
+            document.getElementById('bill-header-import-tabs')
+            && document.getElementById('bill-header-import-actions')
+        )
+    })
     loadAliases()
 })
 </script>
@@ -581,34 +657,133 @@ onMounted(() => {
   flex-flow: column nowrap;
   background: $bg-light;
 }
-.bill-imp-bar{
-  flex-shrink: 0;
+.bill-imp-header{
   display: flex;
-  flex-flow: row wrap;
+  flex-flow: row nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  background: white;
-  border-bottom: 1px solid $color-border-light;
+  gap: 12px;
+  min-width: 0;
 }
-.bill-imp-tabs, .bill-imp-actions{
+.bill-imp-tabs{
+  position: relative;
   display: flex;
-  flex-flow: row wrap;
-  gap: 6px;
+  flex-flow: row nowrap;
   align-items: center;
+  flex-shrink: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.bill-imp-tabs-thumb{
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33.333%;
+  height: 32px;
+  box-sizing: border-box;
+  border-radius: $radius-mobile;
+  border: 0;
+  background-color: color.adjust($color-main, $lightness: 20%);
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(.22, .61, .36, 1);
 }
 .bill-imp-tabs button{
-  border: 1px solid transparent;
-  background: $bg-light;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 88px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: white;
   border-radius: $radius-mobile;
-  padding: 5px 10px;
   cursor: pointer;
+  font-size: $fz-small;
+  line-height: 1;
+  white-space: nowrap;
   &.checked{
-    border-color: $orange;
-    background: color.adjust($color-main, $lightness: 20%);
     font-weight: bold;
+    color: $text-title;
   }
+}
+.bill-imp-actions{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+.bill-imp-btn-group{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 6px;
+  & + &{
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(white, 0.22);
+  }
+}
+:deep(.bill-imp-btn){
+  box-sizing: border-box;
+  height: 28px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-size: $fz-small;
+  border-radius: $radius-mobile - 2;
+  line-height: 1;
+  color: rgba(white, 0.92);
+  border: 0;
+  background: rgba(white, 0.12);
+  &:hover{
+    background: rgba(white, 0.2);
+  }
+  &:active{
+    background: rgba(white, 0.08);
+  }
+}
+:deep(.bill-imp-btn-file){
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:deep(.bill-imp-btn-primary){
+  border: 0;
+  background: $color-main;
+  color: $text-title;
+  font-weight: bold;
+  &:hover{
+    background: color.adjust($color-main, $lightness: -4%);
+  }
+  &:active{
+    background: color.adjust($color-main, $lightness: -8%);
+  }
+}
+.bill-imp-hint{
+  flex: 1 1 140px;
+  min-width: 96px;
+  max-width: 280px;
+  margin: 0;
+  font-size: 12px;
+  color: rgba(white, 0.55);
+  line-height: 1.3;
+  text-align: left;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .bill-imp-file{ display: none; }
 .bill-imp-body{
@@ -616,6 +791,12 @@ onMounted(() => {
   min-height: 0;
   overflow: auto;
   padding: 12px;
+}
+.bill-imp-body-flush{
+  display: flex;
+  flex-flow: column nowrap;
+  overflow: hidden;
+  padding: 0;
 }
 .bill-imp-meta, .bill-imp-empty{
   color: $text-subtitle;
@@ -675,23 +856,35 @@ onMounted(() => {
   border: 1px solid $color-border-light;
   border-radius: 4px;
 }
-.bill-imp-alias-hint{
-  margin: 0 0 8px;
-  font-size: $fz-small;
-  color: $text-subtitle;
-  line-height: 1.4;
-}
-.bill-imp-alias{
+.bill-imp-alias,
+.bill-imp-batches{
   max-height: none;
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid $color-border;
+  border-radius: 0;
+  background: transparent;
 }
 table{
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: $fz-small;
+  background: white;
+  thead th{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: white;
+    border-bottom: 1px solid $color-border;
+    box-shadow: none;
+  }
   th, td{
     padding: 6px 8px;
-    border-bottom: 1px solid $color-border-light;
+    border-bottom: 1px solid $color-border;
     text-align: left;
     vertical-align: middle;
     white-space: nowrap;
@@ -702,19 +895,37 @@ table{
     border-radius: 4px;
     padding: 4px 6px;
   }
+  .bill-imp-match{
+    width: 360px;
+    min-width: 360px;
+  }
   .num{ text-align: right; }
   .center{ text-align: center; }
   .muted{ color: $text-subtitle; }
 }
-.ops button, .bill-imp-del{
-  border: 1px solid $color-border;
-  background: white;
-  border-radius: 4px;
-  padding: 2px 6px;
-  margin-right: 4px;
-  cursor: pointer;
+.ops{
+  display: inline-flex;
+  gap: 6px;
 }
-.bill-imp-del{ color: #c0392b; }
+.ops button, .bill-imp-del{
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid $color-border;
+  background: linear-gradient(to bottom, color.adjust($bg-light, $lightness: 20%), $bg-light);
+  border-radius: $radius-mobile - 2;
+  font-size: $fz-small;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  &:hover{
+    background: linear-gradient(to bottom, color.adjust($bg-light, $lightness: 10%), $bg-light);
+  }
+}
+.bill-imp-del{
+  color: #c0392b;
+  border-color: color.adjust(#c0392b, $lightness: 28%);
+}
 .bill-imp-mask{
   position: fixed;
   inset: 0;
@@ -743,18 +954,45 @@ table{
   .bill-imp-previews, .bill-imp-tables{
     grid-template-columns: 1fr;
   }
+  .bill-imp-hint{
+    display: none;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
-  .bill-imp, .bill-imp-bar, .bill-imp-scroll, .bill-imp-dialog, .bill-imp-previews pre{
+  .bill-imp, .bill-imp-scroll, .bill-imp-dialog, .bill-imp-previews pre{
     background: $dark-bg-dark;
     color: $dark-text-title;
     border-color: $dark-border;
   }
-  .bill-imp-tabs button, .ops button, .bill-imp-del, table input{
+  .bill-imp-tabs button{
+    background: transparent;
+    color: rgba(white, 0.65);
+    &.checked{ color: $text-title; }
+  }
+  .ops button, .bill-imp-del, table input{
     background: $dark-bg;
     color: $dark-text-title;
     border-color: $dark-border;
+  }
+  :deep(.bill-imp-btn-primary){
+    color: $text-title;
+    border: 0;
+    background: $color-main;
+  }
+  .bill-imp-alias,
+  .bill-imp-batches{
+    border-top-color: $dark-border;
+  }
+  table{
+    background: $dark-bg-dark;
+  }
+  table thead th{
+    background: $dark-bg-dark;
+    border-bottom-color: $dark-border;
+  }
+  table th, table td{
+    border-bottom-color: $dark-border;
   }
   .bill-imp-previews .imported{
     background: #143028;

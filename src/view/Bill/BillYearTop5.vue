@@ -2,7 +2,20 @@
     <div :class="embedded ? 'bill-embed-fill' : 'statistic-container'">
         <PageHeader v-if="!embedded" title="年度 TOP5"/>
         <div class="bill-content bill-year-top5-content" :style="embedded ? undefined : `height:${projectStore.insets.heightPanel}px`">
-            <div class="bill-year-top5-toolbar">
+            <Teleport v-if="embedded && headerReady" to="#bill-header-top5-years">
+                <div class="bill-top5-header-years">
+                    <button
+                        type="button"
+                        v-for="year in availableYears"
+                        :key="year"
+                        :class="['bill-top5-year-item', { checked: selectedYear === year }]"
+                        @click="selectYear(year)"
+                    >
+                        {{ year }}
+                    </button>
+                </div>
+            </Teleport>
+            <div v-if="!embedded" class="bill-year-top5-toolbar">
                 <div class="year-selector">
                     <button
                         type="button"
@@ -60,7 +73,7 @@ import BillTop5Display from "@/view/Bill/BillTop5Display.vue"
 import {EntityBillMonth, EntityBillTop5Item, MonthNameMap} from "@/view/Bill/Bill.ts"
 import {popMessage} from "@/utility.ts"
 import {useProjectStore} from "@/pinia/useProjectStore.ts"
-import {computed, onMounted, ref} from "vue"
+import {computed, nextTick, onMounted, ref} from "vue"
 import {useRoute} from "vue-router"
 
 interface MonthTop5Card {
@@ -84,6 +97,7 @@ const projectStore = useProjectStore()
 const route = useRoute()
 
 const isLoading = ref(false)
+const headerReady = ref(false)
 const selectedYear = ref(new Date().getFullYear())
 const billYearData = ref<Array<EntityBillMonth>>([])
 
@@ -127,6 +141,11 @@ function formatTop5Diff(diff: number): string {
 }
 
 onMounted(() => {
+    if (props.embedded) {
+        nextTick(() => {
+            headerReady.value = Boolean(document.getElementById('bill-header-top5-years'))
+        })
+    }
     const queryYear = Number(route.query.year)
     const preferred = props.initialYear || queryYear
     if (preferred >= 2022 && preferred <= new Date().getFullYear()) {

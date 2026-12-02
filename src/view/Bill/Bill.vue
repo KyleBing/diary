@@ -14,7 +14,16 @@
                         >{{ item.label }}</button>
                     </div>
                 </aside>
+                <div id="bill-header-top5-years"></div>
+                <div id="bill-header-import-tabs"></div>
             </template>
+            <div class="bill-header-actions">
+                <template v-if="view === 'months'">
+                    <ButtonSmall class="bill-header-btn" title="获取最新账单类目" @click="getBillKeys">更新类目</ButtonSmall>
+                    <ButtonSmall class="bill-header-btn" title="结果隐藏工资收入" v-if="isShowSalaryButton" @click="hideBigIncome">隐藏工资</ButtonSmall>
+                </template>
+                <div id="bill-header-import-actions"></div>
+            </div>
         </PageHeader>
         <div class="bill-body">
             <div class="bill-content" :class="`bill-view-${view}`">
@@ -30,15 +39,10 @@
                                     v-model.trim="formSearch.keyword"
                                 />
                                 <BillYearSelector v-model="yearNumberArray"/>
-                                <div class="bill-filter-actions">
-                                    <!-- 短文案，完整含义放 title -->
-                                    <ButtonSmall title="获取最新账单类目" @click="getBillKeys">更新类目</ButtonSmall>
-                                    <ButtonSmall title="结果隐藏工资收入" v-if="isShowSalaryButton" @click="hideBigIncome">隐藏工资</ButtonSmall>
-                                </div>
                                 <div class="bill-month-index" v-if="!isLoading && billYearData.length">
                                     <button
                                         type="button"
-                                        class="bill-month-index-item"
+                                        :class="['bill-month-index-item', {active: activeMonthId === month.id}]"
                                         v-for="month in billYearData"
                                         :key="month.id"
                                         @click="scrollToMonth(month.id)"
@@ -58,6 +62,7 @@
                         <BillMonthItem
                             v-if="!isLoading"
                             :id="`bill-month-${month.id}`"
+                            :class="{active: activeMonthId === month.id}"
                             :bill-month-data="month"
                             v-for="month in billYearData" :key="month.id"
                         />
@@ -103,6 +108,7 @@ const billViews: Array<{id: BillView, label: string}> = [
 
 const billYearData = ref<Array<EntityBillMonth>>([])
 const isLoading = ref(false)
+const activeMonthId = ref<number | null>(null)
 const formSearch = ref({
     year: new Date().getFullYear(),
     keyword: ''
@@ -163,8 +169,9 @@ onUnmounted(() => {
     }
 })
 
-// 横向月份列表跳到指定月
+// 横向月份列表跳到指定月，并高亮对应卡片
 function scrollToMonth(id: number){
+    activeMonthId.value = id
     const el = document.getElementById(`bill-month-${id}`)
     el?.scrollIntoView({behavior: 'smooth', inline: 'start', block: 'nearest'})
 }
@@ -200,6 +207,7 @@ function getBillData() {
         .then(res => {
             isLoading.value = false
             billYearData.value = res.data
+            activeMonthId.value = null
         })
         .catch(err => {
             popMessage('warning', err.message)

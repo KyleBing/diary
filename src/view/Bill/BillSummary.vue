@@ -109,10 +109,6 @@ function recalculateData(){
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
-    &.net{
-        font-size: $fz-title;
-        line-height: 1.2;
-    }
 }
 .bill-side-summary-meta{
     display: flex;

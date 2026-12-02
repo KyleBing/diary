@@ -8,6 +8,7 @@
 
   .page-header{
     flex-shrink: 0;
+    justify-content: flex-start;
   }
 
   .bill-body{
@@ -90,16 +91,6 @@
     border-color: $orange;
   }
 }
-.bill-filter-actions{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 8px 0 4px;
-  .button-small{
-    width: 100%;
-    box-sizing: border-box;
-  }
-}
 .bill-month-index{
   margin-top: 8px;
   border-top: 1px solid $color-border-light;
@@ -110,15 +101,21 @@
   align-items: baseline;
   gap: 6px;
   width: 100%;
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
-  padding: 5px 2px;
+  padding: 5px 6px;
   cursor: pointer;
   text-align: left;
   color: $text-title;
   border-radius: $radius-mobile;
+  box-sizing: border-box;
   &:hover{
     background: $bg-light;
+  }
+  &.active{
+    border-color: $text-title;
+    background: $bg-light;
+    font-weight: bold;
   }
   .name{
     flex-shrink: 0;
@@ -183,6 +180,10 @@
   padding-bottom: 12px;
   border-radius: $radius-pc;
   border: 1px solid $color-border-bill;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  &.active{
+    border-color: $text-title;
+  }
   .bill-header{
     border-bottom: 1px solid $color-border-bill;
     justify-content: space-around;
@@ -460,6 +461,10 @@
     &:hover{
       background: $dark-bg;
     }
+    &.active{
+      border-color: white;
+      background: rgba(white, 0.12);
+    }
   }
   .sum{
     color: $dark-text-title;
@@ -471,6 +476,10 @@
   .bill{
     border-color: $dark-border;
     background-color: $dark-bg-dark;
+    &.active{
+      border-color: white;
+      box-shadow: none;
+    }
     .bill-header{
       border-bottom-color: $dark-border;
       .title{
@@ -627,6 +636,92 @@
   }
 }
 
+.bill-header-actions{
+  margin-left: auto;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  #bill-header-import-actions{
+    min-width: 0;
+  }
+}
+#bill-header-top5-years{
+  display: flex;
+  align-items: center;
+  align-self: center;
+  min-width: 0;
+  height: 32px;
+  &:not(:empty){
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(white, 0.22);
+  }
+}
+.bill-top5-header-years{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 0;
+  height: 32px;
+  max-width: min(48vw, 380px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar{ display: none; }
+}
+.bill-top5-year-item{
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  margin: 0;
+  border: 0;
+  border-radius: $radius-mobile;
+  background: transparent;
+  color: white;
+  font-size: $fz-small;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  &.checked{
+    background: $color-main;
+    color: $text-title;
+    font-weight: bold;
+  }
+}
+#bill-header-import-tabs{
+  display: flex;
+  align-items: center;
+  align-self: center;
+  min-width: 0;
+  height: 32px;
+  &:not(:empty){
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(white, 0.22);
+  }
+}
+.bill-header-btn{
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: $fz-small !important;
+  display: inline-flex !important;
+  align-items: center;
+  box-sizing: border-box;
+  color: rgba(white, 0.92) !important;
+  border: 0 !important;
+  background: rgba(white, 0.12) !important;
+  &:hover{
+    background: rgba(white, 0.2) !important;
+  }
+}
 .bill-nav{
   flex: 0 0 auto;
   margin-left: 12px;
@@ -639,19 +734,27 @@
   position: relative;
   display: flex;
   flex-flow: row nowrap;
+  align-items: center;
+  height: 32px;
   button{
+    appearance: none;
     position: relative;
     z-index: 1;
     flex: 1 1 0;
     min-width: 88px;
     height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 0 10px;
+    margin: 0;
     border: 0;
     background: transparent;
     color: white;
     border-radius: $radius-mobile;
     cursor: pointer;
     font-size: $fz-small;
+    line-height: 1;
     white-space: nowrap;
     &.checked{
       font-weight: bold;
@@ -668,7 +771,7 @@
   height: 32px;
   box-sizing: border-box;
   border-radius: $radius-mobile;
-  border: 1px solid $orange;
+  border: 0;
   background-color: color.adjust($color-main, $lightness: 20%);
   pointer-events: none;
   transition: transform 0.28s cubic-bezier(.22, .61, .36, 1);

@@ -85,7 +85,7 @@ function openDiary() {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 @use "sass:color" as color;
 @use "../../scss/plugin" as *;
 
