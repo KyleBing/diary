@@ -113,9 +113,10 @@
     background: $bg-light;
   }
   &.active{
-    border-color: $text-title;
-    background: $bg-light;
+    border-color: transparent;
+    background: $yellow;
     font-weight: bold;
+    color: $text-title;
   }
   .name{
     flex-shrink: 0;
@@ -182,7 +183,14 @@
   border: 1px solid $color-border-bill;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   &.active{
-    border-color: $text-title;
+    border-color: $yellow;
+    box-shadow: 0 0 0 1px $yellow;
+  }
+  table tbody tr.selected{
+    background: $yellow;
+    td{
+      background: transparent;
+    }
   }
   .bill-header{
     border-bottom: 1px solid $color-border-bill;
@@ -462,8 +470,9 @@
       background: $dark-bg;
     }
     &.active{
-      border-color: white;
-      background: rgba(white, 0.12);
+      border-color: transparent;
+      background: $yellow;
+      color: $text-title;
     }
   }
   .sum{
@@ -477,8 +486,14 @@
     border-color: $dark-border;
     background-color: $dark-bg-dark;
     &.active{
-      border-color: white;
-      box-shadow: none;
+      border-color: $yellow;
+      box-shadow: 0 0 0 1px $yellow;
+    }
+    table tbody tr.selected{
+      background: $yellow;
+      td{
+        color: $text-title;
+      }
     }
     .bill-header{
       border-bottom-color: $dark-border;
@@ -800,7 +815,7 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   overflow: hidden;
   background: $bg-light;
 }
@@ -814,18 +829,35 @@
   padding: 8px 6px;
   border-right: 1px solid $color-border-light;
   background: white;
+  .bill-calendar-side-label{
+    margin-top: 2px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: $text-subtitle;
+  }
+  .bill-calendar-side-divider{
+    height: 1px;
+    margin: 6px 2px;
+    background: $color-border-light;
+  }
   .year-selector-item{
     border: 1px solid transparent;
     background-color: $bg-light;
     color: $text-title;
-    padding: 4px 0;
-    border-radius: $radius-mobile;
+    padding: 6px 0;
+    border-radius: 6px;
     font-size: $fz-small;
+    text-align: center;
     cursor: pointer;
+    font-family: inherit;
+    &.scope-item{
+      line-height: 1.2;
+    }
     &.checked{
       border-color: $orange;
-      background-color: color.adjust($color-main, $lightness: 20%);
-      font-weight: bold;
+      background-color: color.adjust($yellow, $alpha: -0.45);
+      font-weight: 600;
     }
   }
 }
@@ -847,8 +879,9 @@
   margin-top: 8px;
   text-align: center;
   font-size: $fz-small;
-  color: #01a67a;
   word-break: break-all;
+  &.text-expense{ color: #018a66; }
+  &.text-income{ color: #7a6800; }
 }
 .bill-calendar-main{
   min-width: 0;
@@ -890,14 +923,15 @@
     font-family: serif;
     font-weight: bold;
     margin-bottom: 8px;
-    .expense{
+    .month-total, .expense{
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #01a67a;
       font-family: "JetBrainsMonoDiary", sans-serif;
       font-size: $fz-small;
     }
+    .month-total.text-expense, .expense{ color: #018a66; }
+    .month-total.text-income{ color: #7a6800; }
   }
   .weekdays, .days{
     display: grid;
@@ -918,7 +952,7 @@
     width: 100%;
     aspect-ratio: 1;
     overflow: hidden;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: 4px;
     background: $bg-light;
     padding: 1px;
@@ -927,6 +961,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    color: $text-title;
     .num, .spend{
       max-width: 100%;
       overflow: hidden;
@@ -939,7 +974,12 @@
     }
     .spend{
       font-size: 9px;
-      color: #016b50;
+      color: inherit;
+      opacity: 0.92;
+    }
+    &.inkLight{
+      color: white;
+      .spend{ color: white; }
     }
     &.pad{
       visibility: hidden;
@@ -949,7 +989,13 @@
       opacity: 0.55;
     }
     &.active{
-      border-color: $orange;
+      background: $yellow !important;
+      color: $text-title !important;
+      font-weight: bold;
+      .num, .spend{
+        color: $text-title !important;
+        font-weight: 600;
+      }
     }
     &:disabled{
       opacity: 1;
@@ -966,7 +1012,7 @@
   .bill-page .bill-calendar-layout{
     height: auto;
     min-height: 70vh;
-    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
   }
   .bill-calendar-body{
     overflow: auto;
@@ -997,11 +1043,19 @@
   }
   .bill-calendar-side{
     border-right-color: $dark-border;
+    .bill-calendar-side-label{
+      color: $dark-text-subtitle;
+    }
+    .bill-calendar-side-divider{
+      background: $dark-border;
+    }
     .year-selector-item{
       background: $dark-bg;
       color: $dark-text-title;
       &.checked{
-        background: color.adjust($color-main, $lightness: -10%);
+        border-color: $orange;
+        background: color.adjust($yellow, $alpha: -0.45);
+        color: $text-title;
       }
     }
   }
@@ -1009,7 +1063,17 @@
     background: $dark-bg;
     color: $dark-text-title;
     .spend{
-      color: #7ddebe;
+      color: inherit;
+    }
+    &.inkLight{
+      color: white;
+    }
+    &.active{
+      background: $yellow !important;
+      color: $text-title !important;
+      .num, .spend{
+        color: $text-title !important;
+      }
     }
   }
 }

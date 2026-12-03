@@ -11,9 +11,6 @@
             />
         </div>
 
-        <!-- FOOD -->
-        <!-- <BillFoodSummary :bill-food="billMonthData.food"/> -->
-
         <!--  TOP INCOME & OUTCOME   -->
         <BillTop5 v-model="outcomeTop5" title="单项支出 TOP 5" :month-data="billMonthData"/>
 
@@ -30,8 +27,13 @@
                 <tr
                     v-for="item in billMonthData.days"
                     :key="item.date"
+                    :class="{selected: popupDay?.id === item.id}"
                 >
-                    <td class="date center number link" @click="goToDiaryDetail(item.id)">
+                    <td
+                        class="date center number link"
+                        data-bill-day-trigger
+                        @click="event => openDayPopup(item, event)"
+                    >
                         {{ dateProcess(item.date).day }}
                         <span class="text-gray">{{ dateProcess(item.date).weekShort }}</span>
                     </td>
@@ -62,6 +64,14 @@
                 </tr>
             </tbody>
         </table>
+
+        <BillDayPopup
+            v-if="popupDay"
+            :day="popupDay"
+            :edge="popupEdge"
+            open-mode="edit"
+            @close="closePopup"
+        />
     </div>
 </template>
 
@@ -73,10 +83,9 @@ import {useProjectStore} from "@/pinia/useProjectStore.ts";
 import {dateProcess} from "@/utility.ts";
 import BillMonthSummary from "@/view/Bill/BillMonthSummary.vue";
 import BillTop5 from "@/view/Bill/BillTop5.vue";
-import {useRouter} from "vue-router";
+import BillDayPopup from "@/view/Bill/BillDayPopup.vue";
 import {onMounted, ref, watch} from "vue";
 
-const router = useRouter()
 const projectStore = useProjectStore();
 
 interface Props {
@@ -84,13 +93,16 @@ interface Props {
 }
 const props = defineProps<Props>()
 
-function goToDiaryDetail(diaryId: number){
-    router.push({
-        name: 'Detail',
-        params: {
-            id: diaryId
-        }
-    })
+const popupDay = ref<EntityBillDay | null>(null)
+const popupEdge = ref<'leading' | 'trailing'>('trailing')
+
+function openDayPopup(day: EntityBillDay, event: MouseEvent) {
+    popupEdge.value = event.clientX < window.innerWidth * 0.5 ? 'trailing' : 'leading'
+    popupDay.value = day
+}
+
+function closePopup() {
+    popupDay.value = null
 }
 
 // 过滤排除的消费项目

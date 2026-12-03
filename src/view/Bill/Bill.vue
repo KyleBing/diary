@@ -100,8 +100,8 @@ import { useRoute, useRouter } from "vue-router";
 type BillView = 'months' | 'calendar' | 'top5' | 'import'
 
 const billViews: Array<{id: BillView, label: string}> = [
+    {id: 'calendar', label: '收支日历'},
     {id: 'months', label: '月份账单'},
-    {id: 'calendar', label: '支出日历'},
     {id: 'top5', label: '年度 TOP5'},
     {id: 'import', label: '账单导入'},
 ]
@@ -116,7 +116,7 @@ const formSearch = ref({
 const route = useRoute()
 const router = useRouter()
 const yearNumberArray = ref<Array<number>>([new Date().getFullYear()])
-const view = ref<BillView>('months')
+const view = ref<BillView>('calendar')
 const viewIndex = computed(() => {
     const index = billViews.findIndex(item => item.id === view.value)
     return index < 0 ? 0 : index
@@ -124,10 +124,10 @@ const viewIndex = computed(() => {
 
 function viewFromRoute(): BillView {
     const queryView = route.query.view
-    if (queryView === 'calendar' || queryView === 'top5' || queryView === 'import') {
+    if (queryView === 'months' || queryView === 'top5' || queryView === 'import') {
         return queryView
     }
-    return 'months'
+    return 'calendar'
 }
 
 watch(() => route.query.view, () => {
@@ -138,7 +138,7 @@ function setView(next: BillView) {
     if (view.value === next) return
     router.replace({
         name: 'Bill',
-        query: next === 'months' ? {} : {view: next},
+        query: next === 'calendar' ? {} : {view: next},
     })
 }
 

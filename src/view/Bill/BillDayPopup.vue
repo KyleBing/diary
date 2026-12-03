@@ -1,10 +1,30 @@
 <template>
     <Teleport to="body">
-        <div class="bill-day-popup-mask" @click.self="emit('close')">
-            <div class="bill-day-popup" role="dialog" aria-modal="true">
+        <div
+            class="bill-day-side-host"
+            :class="edgeClass"
+            :style="{ '--bill-day-panel-width': panelWidth }"
+        >
+            <div
+                ref="panelRef"
+                class="bill-day-side-panel"
+                role="dialog"
+                aria-modal="false"
+                @click.stop
+            >
                 <header class="bill-day-popup-head">
                     <div class="bill-day-popup-date">{{ dateLabel }}</div>
-                    <button type="button" class="bill-day-popup-x" aria-label="关闭" @click="emit('close')">×</button>
+                    <button type="button" class="bill-day-popup-x" aria-label="关闭" @click="emit('close')">
+                        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                            <path
+                                d="M2 2l8 8M10 2L2 10"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </button>
                 </header>
 
                 <div class="bill-day-popup-sum">
@@ -46,18 +66,22 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from "vue"
+import {computed, onMounted, onUnmounted, ref} from "vue"
 import {useRouter} from "vue-router"
 import {dateProcess} from "@/utility.ts"
 import {useProjectStore} from "@/pinia/useProjectStore.ts"
 import {EntityBillDay, EntityBillItem} from "@/view/Bill/Bill.ts"
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     day: EntityBillDay
     /** 点进来的那条，弹窗里高亮 */
     focusItem?: EntityBillItem | null
     openMode?: 'detail' | 'edit'
-}>()
+    /** 相对屏幕：左侧 / 右侧留白弹出 */
+    edge?: 'leading' | 'trailing'
+}>(), {
+    edge: 'trailing',
+})
 
 const emit = defineEmits<{
     close: []
@@ -65,6 +89,13 @@ const emit = defineEmits<{
 
 const router = useRouter()
 const moneyAccuracy = useProjectStore().moneyAccuracy
+const panelRef = ref<HTMLElement | null>(null)
+
+const edgeClass = computed(() => props.edge === 'leading' ? 'edge-leading' : 'edge-trailing')
+const panelWidth = computed(() => {
+    const host = typeof window === 'undefined' ? 800 : window.innerWidth
+    return `${Math.min(360, Math.max(300, host * 0.4))}px`
+})
 
 const dateLabel = computed(() => {
     if (!props.day.date) return '账单明细'
@@ -83,33 +114,65 @@ function openDiary() {
     emit('close')
     router.push({name, params: {id: props.day.id}})
 }
+
+function onDocPointer(event: PointerEvent) {
+    const target = event.target as HTMLElement | null
+    if (!target) return
+    if (panelRef.value?.contains(target)) return
+    if (target.closest('[data-bill-day-trigger]')) return
+    emit('close')
+}
+
+onMounted(() => {
+    document.addEventListener('pointerdown', onDocPointer, true)
+})
+
+onUnmounted(() => {
+    document.removeEventListener('pointerdown', onDocPointer, true)
+})
 </script>
 
 <style lang="scss">
-@use "sass:color" as color;
 @use "../../scss/plugin" as *;
 
-.bill-day-popup-mask{
+.bill-day-side-host{
     position: fixed;
-    inset: 0;
-    z-index: 1200;
+    top: $height-navbar;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: $z-header - 1;
+    pointer-events: none;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(20, 20, 20, 0.55);
-    backdrop-filter: blur(4px);
+    padding: 12px 0;
+    &.edge-leading{
+        justify-content: flex-start;
+        padding-left: 12px;
+    }
+    &.edge-trailing{
+        justify-content: flex-end;
+        padding-right: 12px;
+    }
 }
-.bill-day-popup{
-    width: min(420px, 100%);
-    max-height: min(78vh, 640px);
+.bill-day-side-panel{
+    pointer-events: auto;
+    width: var(--bill-day-panel-width, 320px);
+    max-width: calc(100vw - 24px);
+    max-height: 100%;
     display: flex;
     flex-flow: column nowrap;
     overflow: hidden;
-    border-radius: $radius-pc;
+    border-radius: 12px;
     background: white;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    border: 1.5px solid $color-border;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
     color: $text-title;
+}
+.bill-day-side-host.edge-leading .bill-day-side-panel{
+    box-shadow: 4px 2px 28px rgba(0, 0, 0, 0.16);
+}
+.bill-day-side-host.edge-trailing .bill-day-side-panel{
+    box-shadow: -4px 2px 28px rgba(0, 0, 0, 0.16);
 }
 .bill-day-popup-head{
     display: flex;
@@ -128,16 +191,16 @@ function openDiary() {
     flex: 0 0 auto;
     width: 32px;
     height: 32px;
-    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid $color-border;
     border-radius: 50%;
     background: $bg-light;
-    color: $text-subtitle;
-    font-size: 22px;
-    line-height: 1;
+    color: $text-title;
     cursor: pointer;
     &:hover{
         background: $color-border-light;
-        color: $text-title;
     }
 }
 .bill-day-popup-sum{
@@ -168,18 +231,20 @@ function openDiary() {
     min-height: 0;
     overflow: auto;
     margin: 0;
-    padding: 2px 14px 6px;
+    padding: 2px 10px 6px;
     list-style: none;
     li{
         display: flex;
         align-items: baseline;
         gap: 10px;
-        padding: 4px 6px;
-        border-radius: $radius-mobile - 2;
+        padding: 10px 12px;
+        margin: 0 4px;
+        border-radius: 8px;
         font-size: $fz-small;
         line-height: 1.35;
         &.highlight{
-            background: color.adjust($color-main, $lightness: 28%);
+            background: $yellow;
+            color: $text-title;
         }
         .name{
             flex: 1;
@@ -202,50 +267,52 @@ function openDiary() {
 }
 .bill-day-popup-actions{
     display: flex;
-    justify-content: flex-end;
+    justify-content: stretch;
     gap: 10px;
     padding: 12px 18px 16px;
     border-top: 1px solid $color-border-light;
     button{
-        min-width: 88px;
-        height: 36px;
+        flex: 1;
+        min-width: 0;
+        height: 40px;
         padding: 0 14px;
-        border-radius: $radius-mobile;
+        border-radius: 8px;
         font-size: $fz-main;
         cursor: pointer;
     }
     .btn-ghost{
-        border: 1px solid $color-border;
-        background: white;
-        color: $text-subtitle;
+        border: 1.5px solid $color-border;
+        background: $bg-light;
+        color: $text-title;
+        font-weight: 600;
         &:hover{
             border-color: $text-label;
-            color: $text-title;
         }
     }
     .btn-primary{
-        border: 1px solid color.adjust($color-main, $lightness: -8%);
-        background: $color-main;
+        border: 0;
+        background: $yellow;
         color: $text-title;
         font-weight: bold;
         &:hover{
-            background: color.adjust($color-main, $lightness: -4%);
+            filter: brightness(0.96);
         }
     }
 }
 
 @media (prefers-color-scheme: dark) {
-    .bill-day-popup{
+    .bill-day-side-panel{
         background: $dark-bg-dark;
         color: $dark-text-title;
-        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+        border-color: $dark-border;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
     .bill-day-popup-x{
         background: $dark-bg;
-        color: $dark-text;
+        color: $dark-text-title;
+        border-color: $dark-border;
         &:hover{
             background: $dark-border;
-            color: $dark-text-title;
         }
     }
     .bill-day-popup-sum{
@@ -255,7 +322,7 @@ function openDiary() {
         color: $dark-text;
     }
     .bill-day-popup-list li.highlight{
-        background: color.adjust($color-main, $lightness: -18%);
+        background: $yellow;
         color: $text-title;
     }
     .bill-day-popup-actions{
@@ -263,11 +330,7 @@ function openDiary() {
         .btn-ghost{
             background: $dark-bg;
             border-color: $dark-border;
-            color: $dark-text;
-            &:hover{
-                color: $dark-text-title;
-                border-color: $dark-border-active;
-            }
+            color: $dark-text-title;
         }
     }
 }

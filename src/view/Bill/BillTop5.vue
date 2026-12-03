@@ -2,11 +2,16 @@
     <div class="summary">
         <div class="title">{{title}}</div>
         <div class="bill-list">
-            <div :class="['bill-list-item', {filtered: item.isFiltered}]"
-                 v-for="(item, index) in modelTop5" :key="index" @click="changeCurrentState(item)">
+            <div
+                :class="['bill-list-item', {filtered: item.isFiltered, selected: isSelected(item)}]"
+                v-for="(item, index) in modelTop5"
+                :key="index"
+                @click="changeCurrentState(item)"
+            >
                 <div
                     class="name link"
-                    @click.stop="openPopup(item)"
+                    data-bill-day-trigger
+                    @click.stop="event => openPopup(item, event)"
                 >{{item.item}}</div>
                 <div class="price">{{item.price.toFixed(projectStore.moneyAccuracy)}}</div>
             </div>
@@ -15,6 +20,7 @@
             v-if="popupDay"
             :day="popupDay"
             :focus-item="popupFocus"
+            :edge="popupEdge"
             open-mode="edit"
             @close="closePopup"
         />
@@ -41,12 +47,19 @@ const props = defineProps<{
 
 const popupDay = ref<EntityBillDay | null>(null)
 const popupFocus = ref<EntityBillTop5Item | null>(null)
+const popupEdge = ref<'leading' | 'trailing'>('trailing')
 
 function changeCurrentState(billItem: EntityBillTop5Item){
     billItem.isFiltered = !billItem.isFiltered
 }
 
-function openPopup(item: EntityBillTop5Item) {
+function isSelected(item: EntityBillTop5Item) {
+    if (!popupFocus.value) return false
+    return item.item === popupFocus.value.item
+        && Math.abs(item.price - popupFocus.value.price) < 1e-6
+}
+
+function openPopup(item: EntityBillTop5Item, event: MouseEvent) {
     if (!props.monthData) {
         popMessage('warning', '未找到对应账单日记')
         return
@@ -56,6 +69,7 @@ function openPopup(item: EntityBillTop5Item) {
         popMessage('warning', '未找到对应账单日记')
         return
     }
+    popupEdge.value = event.clientX < window.innerWidth * 0.5 ? 'trailing' : 'leading'
     popupFocus.value = item
     popupDay.value = day
 }
@@ -90,6 +104,8 @@ function closePopup() {
         justify-content: space-between;
         align-items: center;
         position: relative;
+        border-radius: 6px;
+        padding: 2px 6px;
         &.filtered{
             text-decoration: line-through;
         }
@@ -97,12 +113,24 @@ function closePopup() {
             position: absolute;
             content: '';
             height: 1px;
-            width: 100%;
+            left: 6px;
+            right: 6px;
             border-bottom: 1px dashed $color-border;
         }
         > * {
             z-index: 10;
-            background-color: white;
+            background-color: transparent;
+        }
+        &.selected{
+            background: $yellow;
+            color: $text-title;
+            &:after{
+                display: none;
+            }
+            .name.link:hover{
+                color: $text-title;
+                text-decoration: none;
+            }
         }
         .name{
             padding-right: 15px;
@@ -133,8 +161,9 @@ function closePopup() {
             &:after{
                 border-bottom: 1px dashed $dark-border;
             }
-            > * {
-                background-color: $dark-bg-dark;
+            &.selected{
+                background: $yellow;
+                color: $text-title;
             }
         }
     }
