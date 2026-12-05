@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="45px" height="45px" viewBox="0 0 45 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="50px" height="45px" viewBox="0 0 50 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <title>tab /copy_black</title>
     <g id="tab-/copy_black" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <polygon id="Path" fill="#4A4A4A" fill-rule="nonzero" transform="translate(28.000000, 18.000000) scale(-1, 1) translate(-28.000000, -18.000000) " points="37 9 37 13.4903047 34.8823529 13.4903047 34.8823529 10.8947368 21.1176471 10.8947368 21.1176471 25.1052632 23.2352941 25.1052632 23.2352941 27 19 27 19 9"></polygon>
-        <path d="M30,16 L9,16 L9,36 L30,36 L30,16 Z M28,18 L28,34 L11,34 L11,18 L28,18 Z" id="Rectangle-Copy-2" fill="#4A4A4A" fill-rule="nonzero" transform="translate(19.500000, 26.000000) scale(-1, 1) translate(-19.500000, -26.000000) "></path>
+        <polygon id="Path" fill="#4A4A4A" fill-rule="nonzero" transform="translate(29.000000, 19.000000) scale(-1, 1) translate(-29.000000, -19.000000) " points="42 9 42 12.8781163 39.8823529 12.8781163 39.8823529 11.1052632 18.1176471 11.1052632 18.1176471 26.8947368 20.2352941 26.8947368 20.2352941 29 16 29 16 9"></polygon>
+        <rect id="Rectangle" stroke="#4A4A4A" stroke-width="2" x="9" y="17" width="25" height="20"></rect>
     </g>
 </svg>

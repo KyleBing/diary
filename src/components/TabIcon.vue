@@ -2,7 +2,14 @@
     <div
         :class="[
             'icon-btn',
-            {wide: props.icon === 'LOGO'},
+            {
+                wide: props.icon === 'LOGO',
+                'wide-copy': props.icon === '复制' || props.icon === '复制全部' || props.icon === '复制未完成'
+                    || props.icon === '黑色-复制' || props.icon === '黑色-复制全部' || props.icon === '黑色-复制未完成'
+                    || props.icon === '待办-全部' || props.icon === '待办-未完成'
+                    || props.icon === '黑色-待办-全部' || props.icon === '黑色-待办-未完成',
+                'wide-delete-done': props.icon === '删除已完成' || props.icon === '黑色-删除已完成',
+            },
             {small: props.size === 'small'},
             {black: props.icon && props.icon.indexOf('黑色') > -1}
         ]"
@@ -84,7 +91,17 @@ const props = withDefaults(defineProps<{
         | '复制未完成'
         | '黑色-复制'
         | '黑色-复制全部'
-        | '黑色-复制未完成',
+        | '黑色-复制未完成'
+        | '删除已完成'
+        | '黑色-删除已完成'
+        | '待办-编辑'
+        | '待办-删除'
+        | '待办-排序'
+        | '黑色-待办-编辑'
+        | '黑色-待办-删除'
+        | '黑色-待办-排序'
+        | '待办-确定'
+        | '黑色-待办-确定',
     size?: '' | 'small',
     // 悬停提示，优先于 icon 名称
     title?: string
@@ -135,6 +152,11 @@ const iconMap = computed(() => {
     iconMap.set('复制', ICONS.tab_icons.copy)
     iconMap.set('复制全部', ICONS.tab_icons.copyAll)
     iconMap.set('复制未完成', ICONS.tab_icons.copyUnfinished)
+    iconMap.set('删除已完成', ICONS.tab_icons.todoDeleteDone)
+    iconMap.set('待办-编辑', ICONS.todo_icons.edit)
+    iconMap.set('待办-删除', ICONS.todo_icons.delete)
+    iconMap.set('待办-排序', ICONS.todo_icons.sort)
+    iconMap.set('待办-确定', ICONS.todo_icons.confirm)
 
     iconMap.set('黑色-添加', ICONS.tab_icons_black.add)
     iconMap.set('黑色-确定', ICONS.tab_icons_black.done)
@@ -166,6 +188,11 @@ const iconMap = computed(() => {
     iconMap.set('黑色-复制', ICONS.tab_icons_black.copy)
     iconMap.set('黑色-复制全部', ICONS.tab_icons_black.copyAll)
     iconMap.set('黑色-复制未完成', ICONS.tab_icons_black.copyUnfinished)
+    iconMap.set('黑色-删除已完成', ICONS.tab_icons_black.todoDeleteDone)
+    iconMap.set('黑色-待办-编辑', ICONS.todo_icons_black.edit)
+    iconMap.set('黑色-待办-删除', ICONS.todo_icons_black.delete)
+    iconMap.set('黑色-待办-排序', ICONS.todo_icons_black.sort)
+    iconMap.set('黑色-待办-确定', ICONS.todo_icons_black.confirm)
     return iconMap
 })
 </script>
@@ -193,6 +220,20 @@ $icon-padding-mobile: 3px;
         width: $height-navbar + 5;
         img{
             width: $height-navbar - $icon-padding-pc * 2 + 5;
+        }
+    }
+    &.wide-copy.small{
+        width: ($height-navbar - 10) * 50 / 45;
+        img {
+            width: ($height-navbar - 10 - $icon-padding-mobile * 2) * 50 / 45;
+            height: $height-navbar - 10 - $icon-padding-mobile * 2;
+        }
+    }
+    &.wide-delete-done.small{
+        width: ($height-navbar - 10) * 72 / 45;
+        img {
+            width: ($height-navbar - 10 - $icon-padding-mobile * 2) * 72 / 45;
+            height: $height-navbar - 10 - $icon-padding-mobile * 2;
         }
     }
     &:hover{

@@ -43,12 +43,32 @@
     flex-shrink: 0;
   }
 
-  .item-actions{
+    .item-actions{
     display: flex;
     flex-flow: row nowrap;
     flex-shrink: 0;
     opacity: 0;
     transition: opacity 0.15s;
+    .todo-sort-handle{
+      cursor: grab;
+    }
+    // 行内操作比工具栏 small 再小一档，对齐 iOS 22px
+    :deep(.icon-btn.small){
+      height: 26px;
+      width: 26px;
+      padding: 2px;
+      img{
+        width: 22px;
+        height: 22px;
+      }
+    }
+    :deep(.icon-btn.wide-copy.small){
+      width: 26px * 50 / 45;
+      img{
+        width: 22px * 50 / 45;
+        height: 22px;
+      }
+    }
   }
 
   .content-wrapper{
@@ -146,6 +166,15 @@
   }
   .item-actions{
     flex-shrink: 0;
+    :deep(.icon-btn.small){
+      height: 26px;
+      width: 26px;
+      padding: 2px;
+      img{
+        width: 22px;
+        height: 22px;
+      }
+    }
   }
 }
 

@@ -40,6 +40,11 @@ import tab_copy_all from "./tab/copy_all.svg?url"
 import tab_copy_unfinished from "./tab/copy_unfinished.svg?url"
 import tab_todo_all from "./tab/todo_all.svg?url"
 import tab_todo_unfinished from "./tab/todo_unfinished.svg?url"
+import tab_todo_delete_done from "./tab/todo_delete_done.svg?url"
+import todo_edit from "./todo/edit.svg?url"
+import todo_delete from "./todo/delete.svg?url"
+import todo_sort from "./todo/sort.svg?url"
+import todo_confirm from "./todo/confirm.svg?url"
 
 import tab_invitation_black from "./tab/invitation_black.svg?url"
 import tab_add_black from "./tab/add_black.svg?url"
@@ -80,6 +85,11 @@ import tab_copy_all_black from "./tab/copy_all_black.svg?url"
 import tab_copy_unfinished_black from "./tab/copy_unfinished_black.svg?url"
 import tab_todo_all_black from "./tab/todo_all_black.svg?url"
 import tab_todo_unfinished_black from "./tab/todo_unfinished_black.svg?url"
+import tab_todo_delete_done_black from "./tab/todo_delete_done_black.svg?url"
+import todo_edit_black from "./todo/edit_black.svg?url"
+import todo_delete_black from "./todo/delete_black.svg?url"
+import todo_sort_black from "./todo/sort_black.svg?url"
+import todo_confirm_black from "./todo/confirm_black.svg?url"
 
 
 // LOGO
@@ -223,6 +233,13 @@ export default {
         copyUnfinished: tab_copy_unfinished,
         todoAll: tab_todo_all,
         todoUnfinished: tab_todo_unfinished,
+        todoDeleteDone: tab_todo_delete_done,
+    },
+    todo_icons: {
+        edit: todo_edit,
+        delete: todo_delete,
+        sort: todo_sort,
+        confirm: todo_confirm,
     },
     tab_icons_black: {
         invitation: tab_invitation_black,
@@ -264,6 +281,13 @@ export default {
         copyUnfinished: tab_copy_unfinished_black,
         todoAll: tab_todo_all_black,
         todoUnfinished: tab_todo_unfinished_black,
+        todoDeleteDone: tab_todo_delete_done_black,
+    },
+    todo_icons_black: {
+        edit: todo_edit_black,
+        delete: todo_delete_black,
+        sort: todo_sort_black,
+        confirm: todo_confirm_black,
     },
     weather_icons: {
         cloudy: weather_cloudy,

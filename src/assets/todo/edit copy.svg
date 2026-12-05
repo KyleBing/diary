@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>todo / edit copy</title>
+    <g id="todo-/-edit-copy" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path d="M14,3.8 C14,2.80588745 14.8058875,2 15.8,2 L17.2,2 C18.1941125,2 19,2.80588745 19,3.8 L19,23.7913009 L17.3606257,29.1499157 C17.2731316,29.4359074 17.049285,29.6597539 16.7632934,29.7472481 C16.2879829,29.892661 15.7847872,29.6252262 15.6393743,29.1499157 L15.6393743,29.1499157 L14,23.7913009 L14,3.8 Z" id="Combined-Shape" stroke="#E5E5EA" stroke-width="2" transform="translate(16.500000, 16.000000) rotate(45.000000) translate(-16.500000, -16.000000) "></path>
+    </g>
+</svg>

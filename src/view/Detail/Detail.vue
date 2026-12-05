@@ -42,7 +42,13 @@
                         <TabIcon size="small" :icon="toolbarIcon('复制')" title="复制标题" @click="copyTitle"/>
                         <TabIcon size="small" :icon="toolbarIcon('复制全部')" title="复制全部" @click="copyTodosAll"/>
                         <TabIcon size="small" :icon="toolbarIcon('复制未完成')" title="复制未完成" @click="copyTodosUndone"/>
-                        <ButtonSmall v-if="hasCompletedTodos" @click="showClearCompletedToast">删除已完成</ButtonSmall>
+                        <TabIcon
+                            v-if="hasCompletedTodos"
+                            size="small"
+                            :icon="toolbarIcon('删除已完成')"
+                            title="删除已完成"
+                            @click="showClearCompletedToast"
+                        />
                     </template>
                     <template v-else>
                         <TabIcon size="small" :icon="toolbarIcon('复制')" title="复制标题" @click="copyTitle"/>
@@ -69,7 +75,13 @@
                     <template v-if="diary.category === 'todo'">
                         <TabIcon size="small" :icon="toolbarIcon('复制全部')" title="复制全部" @click.stop="copyTodosAll"/>
                         <TabIcon size="small" :icon="toolbarIcon('复制未完成')" title="复制未完成" @click.stop="copyTodosUndone"/>
-                        <ButtonSmall v-if="hasCompletedTodos" @click.stop="showClearCompletedToast">删除已完成</ButtonSmall>
+                        <TabIcon
+                            v-if="hasCompletedTodos"
+                            size="small"
+                            :icon="toolbarIcon('删除已完成')"
+                            title="删除已完成"
+                            @click.stop="showClearCompletedToast"
+                        />
                     </template>
                     <TabIcon v-else size="small" :icon="toolbarIcon('复制')" title="复制内容" @click.stop="copyContent"/>
                 </div>
@@ -124,7 +136,6 @@ import ToDo from "./ToDo.vue";
 import {EntityDiaryFromServer} from "@/view/DiaryList/Diary.ts";
 import {LunarDateEntity} from "@/entity/LunarDate.ts";
 import TabIcon from "@/components/TabIcon.vue";
-import ButtonSmall from "@/components/ButtonSmall.vue";
 
 import {popMessage, dateProcess, temperatureProcessSTC} from "@/utility.ts";
 import {applySeo} from "@/utility/seo.ts";
@@ -205,6 +216,7 @@ async function toggleTodoList(){
 type ToolbarIconName =
     | '复制' | '复制全部' | '复制未完成'
     | '待办-全部' | '待办-未完成'
+    | '删除已完成'
 function toolbarIcon(name: ToolbarIconName) {
     return projectStore.isDarkMode ? name : `黑色-${name}`
 }

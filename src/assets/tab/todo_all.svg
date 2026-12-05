@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="50px" height="45px" viewBox="0 0 50 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>tab /todo_all</title>
+    <g id="tab-/todo_all" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path d="M21,15 L14,15 L14,22 L21,22 L21,15 Z M19,17 L19,20 L16,20 L16,17 L19,17 Z" id="Rectangle-Copy-2" fill="#E5E5EA" fill-rule="nonzero" transform="translate(17.500000, 18.500000) scale(-1, 1) translate(-17.500000, -18.500000) "></path>
+        <rect id="Rectangle" stroke="#E5E5EA" stroke-width="2" x="8" y="9" width="34" height="28"></rect>
+        <polygon id="Path-10" fill="#E5E5EA" fill-rule="nonzero" points="20.0213994 25.3768127 21.435613 26.7910263 16.7285062 31.4981331 13.7823547 28.5519816 15.1965683 27.137768 16.728 28.669"></polygon>
+        <polygon id="Line-4" fill="#E5E5EA" fill-rule="nonzero" points="36 18 36 20 24 20 24 18"></polygon>
+        <polygon id="Line-4-Copy" fill="#E5E5EA" fill-rule="nonzero" points="36 28 36 30 24 30 24 28"></polygon>
+    </g>
+</svg>

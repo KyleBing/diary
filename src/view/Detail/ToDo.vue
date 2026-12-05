@@ -58,17 +58,23 @@
                         />
                         <TabIcon
                             size="small"
-                            :icon="actionIcon('编辑')"
+                            :icon="actionIcon(isItemEditing(item) ? '待办-确定' : '待办-编辑')"
                             :title="isItemEditing(item) ? '完成' : '编辑'"
                             @mousedown.prevent
                             @click="toggleItemEdit(item)"
                         />
                         <TabIcon
                             size="small"
-                            :icon="actionIcon('删除')"
+                            :icon="actionIcon('待办-删除')"
                             title="删除"
                             @mousedown.prevent
                             @click="deleteTodo(item.id)"
+                        />
+                        <TabIcon
+                            class="todo-sort-handle"
+                            size="small"
+                            :icon="actionIcon('待办-排序')"
+                            title="拖动排序"
                         />
                     </div>
                 </div>
@@ -99,8 +105,7 @@
                 @blur="handleAddInputBlur"
             ></div>
             <div class="item-actions">
-                <!-- 新增确认用 ✓，浅色/暗黑分别走黑色-确定、确定 -->
-                <TabIcon size="small" :icon="actionIcon('确定')" title="添加" @mousedown.prevent @click="submitNewTodo"/>
+                <TabIcon size="small" :icon="actionIcon('待办-确定')" title="添加" @mousedown.prevent @click="submitNewTodo"/>
             </div>
         </div>
     </div>
@@ -142,7 +147,7 @@ const addInputRef = ref<HTMLDivElement>()
 const isEditable = computed(() => !props.readonly && !projectStore.isHideContent)
 
 // 浅色底用黑色图标，暗黑模式用白色图标
-type TodoActionIcon = '复制' | '编辑' | '删除' | '确定'
+type TodoActionIcon = '复制' | '待办-编辑' | '待办-删除' | '待办-排序' | '待办-确定'
 function actionIcon(name: TodoActionIcon) {
     return projectStore.isDarkMode ? name : `黑色-${name}`
 }

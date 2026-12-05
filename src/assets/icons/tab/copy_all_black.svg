@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="45px" height="45px" viewBox="0 0 45 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="50px" height="45px" viewBox="0 0 50 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <title>tab /copy_all_black</title>
     <g id="tab-/copy_all_black" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <text id="A" font-family="Galvji-Bold, Galvji" font-size="13" font-weight="bold" fill="#4A4A4A">
-            <tspan x="13.7392578" y="32">A</tspan>
-        </text>
-        <polygon id="Path" fill="#4A4A4A" fill-rule="nonzero" transform="translate(27.000000, 19.000000) scale(-1, 1) translate(-27.000000, -19.000000) " points="36 9 36 12.8781163 33.8823529 12.8781163 33.8823529 11.1052632 20.1176471 11.1052632 20.1176471 26.8947368 22.2352941 26.8947368 22.2352941 29 18 29 18 9"></polygon>
-        <path d="M29,16 L8,16 L8,38 L29,38 L29,16 Z M27,18 L27,36 L10,36 L10,18 L27,18 Z" id="Rectangle-Copy-2" fill="#4A4A4A" fill-rule="nonzero" transform="translate(18.500000, 27.000000) scale(-1, 1) translate(-18.500000, -27.000000) "></path>
+        <g id="All" transform="translate(13.368652, 22.326172)" fill="#4A4A4A" fill-rule="nonzero">
+            <path d="M5.84619141,7.49023437 L2.62792969,7.49023437 L1.92333984,9.67382812 L0,9.67382812 L3.18017578,0.514160156 L5.43359375,0.514160156 L8.61376953,9.67382812 L6.53808594,9.67382812 L5.84619141,7.49023437 Z M3.04052734,6.01123047 L5.43994141,6.01123047 L4.30371094,2.41845703 L4.18945312,2.41845703 L3.04052734,6.01123047 Z" id="Shape"></path>
+            <polygon id="Path" points="10.0546875 0 11.9018555 0 11.9018555 9.67382812 10.0546875 9.67382812"></polygon>
+            <polygon id="Path" points="13.8823242 0 15.7294922 0 15.7294922 9.67382812 13.8823242 9.67382812"></polygon>
+        </g>
+        <polygon id="Path" fill="#4A4A4A" fill-rule="nonzero" transform="translate(29.000000, 19.000000) scale(-1, 1) translate(-29.000000, -19.000000) " points="42 9 42 12.8781163 39.8823529 12.8781163 39.8823529 11.1052632 18.1176471 11.1052632 18.1176471 26.8947368 20.2352941 26.8947368 20.2352941 29 16 29 16 9"></polygon>
+        <rect id="Rectangle" stroke="#4A4A4A" stroke-width="2" x="9" y="17" width="25" height="20"></rect>
     </g>
 </svg>
