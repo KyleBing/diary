@@ -113,6 +113,10 @@ function loginSubmit() {
         let requestData = {
             email: email.value,
             password: password.value,
+            client: 'diary-vue',
+            device_name: (typeof navigator !== 'undefined' && navigator.userAgent)
+                ? String(navigator.userAgent).slice(0, 120)
+                : 'diary-vue',
         }
         userApi
             .login(requestData)

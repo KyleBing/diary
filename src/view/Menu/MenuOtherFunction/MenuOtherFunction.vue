@@ -32,6 +32,35 @@
             </div>
         </div>
         <div class="menu-section">
+            <div class="menu-section-title">登录设备</div>
+            <div class="menu-section-content">
+                <div class="desc">查看各端登录时间与最后使用时间，并可远程退出某一设备。</div>
+                <div v-if="sessionsLoading && !sessions.length" class="desc">正在加载…</div>
+                <div v-else-if="!sessions.length" class="desc">{{ sessionsError || '暂无登录设备' }}</div>
+                <div v-else class="session-list">
+                    <div class="session-card" v-for="item in sessions" :key="item.id">
+                        <div class="session-card-head">
+                            <div class="session-name">{{ sessionTitle(item) }}</div>
+                            <div class="session-badges">
+                                <span class="session-badge" v-if="item.current">本机</span>
+                                <span class="session-badge muted" v-if="item.long_lived">长期</span>
+                            </div>
+                        </div>
+                        <div class="session-meta" v-if="sessionPlatform(item)">{{ sessionPlatform(item) }}</div>
+                        <div class="session-meta" v-if="item.created_at">登录 {{ item.created_at }}</div>
+                        <div class="session-meta" v-if="item.last_used_at">最近 {{ item.last_used_at }}</div>
+                        <div class="session-meta" v-if="!item.long_lived && item.expires_at">到期 {{ item.expires_at }}</div>
+                        <div class="btn-list">
+                            <div class="btn btn-active"
+                                 :class="{disabled: revokingId === item.id}"
+                                 @click="revokeSession(item)">{{ item.current ? '退出本机' : '退出此设备' }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="desc" v-if="sessionsError && sessions.length">{{ sessionsError }}</div>
+            </div>
+        </div>
+        <div class="menu-section">
             <div class="menu-section-title">导出日记</div>
             <div class="menu-section-content">
 
@@ -120,6 +149,7 @@ import {useRouter} from "vue-router";
 import {WeatherMap} from "@/entity/Weather";
 import {
     dateFormatter,
+    deleteAuthorization,
     formatDiaryDateRangeLabel,
     getAuthorization,
     getDiaryConfigFromLocalStorage,
@@ -128,12 +158,25 @@ import {
 } from "@/utility";
 import {EntityDiaryFromServer, DiarySearchParams} from "@/view/DiaryList/Diary";
 import diaryApi from "@/api/diaryApi.js";
+import userApi from "@/api/userApi.ts";
 import MenuPanelContainer from "@/framework/MenuPanelContainer.vue";
 import {useStatisticStore} from "@/pinia/useStatisticStore";
 import Moment from "moment";
 import {DatePicker} from "v-calendar";
 import ExportCategorySelector from "@/view/Menu/MenuOtherFunction/ExportCategorySelector.vue";
 import {storeToRefs} from "pinia";
+
+type LoginSession = {
+    id: number
+    client?: string
+    device_name?: string
+    ip?: string
+    long_lived?: boolean
+    created_at?: string
+    last_used_at?: string
+    expires_at?: string | null
+    current?: boolean
+}
 
 const projectStore = useProjectStore()
 const userConfigStore = useUserConfigStore()
@@ -142,6 +185,10 @@ const statisticStore = useStatisticStore()
 const isDownloadingContent = ref(false)
 const isSavingRedirectPref = ref(false)
 const {isRedirectToDetailAfterSave} = storeToRefs(userConfigStore)
+const sessions = ref<LoginSession[]>([])
+const sessionsLoading = ref(false)
+const sessionsError = ref('')
+const revokingId = ref<number | null>(null)
 
 type ExportRange = { start: Date, end: Date } | null
 const exportTimeRange = ref<ExportRange>(null)
@@ -163,7 +210,85 @@ onMounted(() => {
         }
     }
     userConfigStore.fetchConfig().catch(() => {})
+    loadSessions()
 })
+
+function sessionClientLabel(client?: string) {
+    const map: Record<string, string> = {
+        'diary-vue': '日记网页',
+        'diary-ios': '日记 iOS',
+        'ios-wubi-manager': '注册管理',
+        'wubi86-ios': 'iOS 输入法',
+        'wubi86-macos': 'macOS 输入法',
+        'wubi86-windows': 'Windows 输入法',
+        'wubi86-android': 'Android 输入法',
+        'wubi-dict-editor': '码表助手',
+    }
+    const key = String(client || '').trim()
+    return map[key] || key
+}
+
+function sessionTitle(item: LoginSession) {
+    const name = String(item.device_name || '').trim()
+    if (name) return name.length > 48 ? name.slice(0, 48) + '…' : name
+    return sessionClientLabel(item.client) || '未知设备'
+}
+
+function sessionPlatform(item: LoginSession) {
+    const parts: string[] = []
+    const client = sessionClientLabel(item.client)
+    const title = sessionTitle(item)
+    if (client && client !== title) parts.push(client)
+    const ip = String(item.ip || '').trim()
+    if (ip) parts.push(ip)
+    return parts.join(' · ')
+}
+
+function loadSessions() {
+    if (!getAuthorization()?.token) {
+        sessions.value = []
+        return
+    }
+    sessionsLoading.value = true
+    sessionsError.value = ''
+    userApi.listSessions()
+        .then(res => {
+            const list = res?.data?.list
+            sessions.value = Array.isArray(list) ? list : []
+        })
+        .catch(err => {
+            sessionsError.value = err?.message || '获取登录设备失败'
+            sessions.value = []
+        })
+        .finally(() => {
+            sessionsLoading.value = false
+        })
+}
+
+function revokeSession(item: LoginSession) {
+    if (!item?.id || revokingId.value) return
+    const isCurrent = !!item.current
+    const label = sessionTitle(item)
+    if (!window.confirm(isCurrent ? `确定退出本机「${label}」？` : `确定退出「${label}」？`)) return
+    revokingId.value = item.id
+    userApi.revokeSession({id: item.id})
+        .then(res => {
+            popMessage('success', res?.message || '已退出该设备', null, 2)
+            if (isCurrent) {
+                deleteAuthorization()
+                projectStore.isMenuShowed = false
+                router.push({name: 'Login'})
+                return
+            }
+            loadSessions()
+        })
+        .catch(err => {
+            popMessage('danger', err?.message || '退出失败', null, 2)
+        })
+        .finally(() => {
+            if (revokingId.value === item.id) revokingId.value = null
+        })
+}
 
 // 切换：保存后是否跳转详情
 async function toggleRedirectAfterSave(event: Event) {
@@ -423,6 +548,67 @@ function downloadFile(fileName: string, data: any) { // 下载文件
         &:hover{
             color: $color-main;
             text-decoration: underline;
+        }
+    }
+}
+
+.session-list{
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+.session-card{
+    padding: 10px 12px;
+    border: 1px solid $color-border-menu;
+    border-radius: 6px;
+}
+.session-card-head{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.session-name{
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: break-word;
+}
+.session-badges{
+    display: flex;
+    flex-flow: row wrap;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.session-badge{
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 999px;
+    color: $color-main;
+    background: rgba($color-main, 0.16);
+    &.muted{
+        color: $text-menu-second;
+        background: rgba(255, 255, 255, 0.08);
+    }
+}
+.session-meta{
+    font-size: 12px;
+    color: $text-menu-second;
+    margin-top: 2px;
+}
+.session-card .btn-list{
+    margin-top: 10px;
+    .btn{
+        width: auto;
+        min-width: 96px;
+        margin-right: 0;
+        &.disabled{
+            opacity: 0.55;
+            pointer-events: none;
         }
     }
 }

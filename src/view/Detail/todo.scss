@@ -1,5 +1,10 @@
 @use "../../scss/plugin" as *;
 
+$todo-content-pad: 7px;
+$todo-action-size: 26px;
+// 与内容首行垂直居中：padding + (行高 - 按钮高) / 2；单行时即与整行内容居中
+$todo-action-offset: $todo-content-pad + ($fz-main * 1.3 - $todo-action-size) / 2;
+
 .todo-list{
   display: flex;
   flex-direction: column;
@@ -47,23 +52,25 @@
     display: flex;
     flex-flow: row nowrap;
     flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: $todo-action-offset;
     opacity: 0;
     transition: opacity 0.15s;
     .todo-sort-handle{
       cursor: grab;
     }
-    // 行内操作比工具栏 small 再小一档，对齐 iOS 22px
-    :deep(.icon-btn.small){
-      height: 26px;
-      width: 26px;
+    // 比工具栏 small(35px) 略小一档；非 scoped 不用 :deep
+    .icon-btn.small{
+      height: $todo-action-size;
+      width: $todo-action-size;
       padding: 2px;
       img{
         width: 22px;
         height: 22px;
       }
     }
-    :deep(.icon-btn.wide-copy.small){
-      width: 26px * 50 / 45;
+    .icon-btn.wide-copy.small{
+      width: $todo-action-size * 50 / 45;
       img{
         width: 22px * 50 / 45;
         height: 22px;
@@ -75,7 +82,7 @@
     display: flex;
     flex-flow: column nowrap;
     align-items: flex-start;
-    padding: 7px 7px;
+    padding: $todo-content-pad;
     flex: 1;
     min-width: 0;
     border-bottom: 1px solid $color-border-light;
@@ -166,9 +173,11 @@
   }
   .item-actions{
     flex-shrink: 0;
-    :deep(.icon-btn.small){
-      height: 26px;
-      width: 26px;
+    align-self: flex-start;
+    margin-top: $todo-action-offset;
+    .icon-btn.small{
+      height: $todo-action-size;
+      width: $todo-action-size;
       padding: 2px;
       img{
         width: 22px;
