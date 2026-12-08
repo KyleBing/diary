@@ -68,6 +68,7 @@ const routes: RouteRecordRaw[] = [
     {name: 'Statistics',           path: '/statistics',        component: () => import('@/view/Statistics/StatisticsIndex.vue'), meta: {seo: {title: '统计', path: 'statistics', index: false}} },
     {name: 'SystemConfig',         path: '/system-config',     component: () => import('@/view/SystemConfig/SystemConfigPage.vue'), meta: {requiresAdmin: true, seo: {title: '系统配置', path: 'system-config', index: false}} },
     {name: 'FileManager',          path: '/file-manager',      component: () => import('@/view/FileManager/FileManager.vue'), meta: {seo: {title: '文件库', path: 'file-manager', index: false}} },
+    {name: 'SiteData',             path: '/site-data',         component: () => import('@/view/SiteData/SiteDataEditor.vue'), meta: {seo: {title: '站点数据', path: 'site-data', index: false}} },
     {name: 'Bill',                 path: '/bill',              component: () => import('@/view/Bill/Bill.vue'), meta: {seo: {title: '账单', path: 'bill', index: false}} },
     {name: 'BillImport',           path: '/bill/import',       redirect: {name: 'Bill', query: {view: 'import'}} },
     {name: 'BillExpenseCalendar',  path: '/bill/calendar',     redirect: {name: 'Bill', query: {view: 'calendar'}} },

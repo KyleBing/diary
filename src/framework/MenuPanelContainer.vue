@@ -1,5 +1,8 @@
 <template>
-    <div class="menu-panel-container" :style="`height:  ${projectStore.insets.heightPanel}px`">
+    <div
+        :class="['menu-panel-container', {flush: noPadding}]"
+        :style="`height:  ${projectStore.insets.heightPanel}px`"
+    >
         <slot/>
     </div>
 </template>
@@ -7,6 +10,13 @@
 <script lang="ts" setup>
 import {useProjectStore} from "@/pinia/useProjectStore.ts";
 const projectStore = useProjectStore()
+
+withDefaults(defineProps<{
+    // 贴边布局，去掉外层 padding
+    noPadding?: boolean
+}>(), {
+    noPadding: false,
+})
 
 </script>
 
@@ -17,6 +27,16 @@ const projectStore = useProjectStore()
     overflow-y: auto;
     background-color: $bg-menu;
     border-radius: $radius-whole-ui;
+    &.flush{
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-flow: column nowrap;
+        > *{
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+    }
 }
 
 // MacbookPro

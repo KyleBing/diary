@@ -1,0 +1,389 @@
+@use "sass:color" as color;
+@use "../../scss/plugin" as *;
+
+// 站点数据编辑：单一工作台，避免卡片套卡片
+.sd-board{
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1px;
+  height: 100%;
+  min-height: 0;
+  background: $color-border;
+  border-radius: 0;
+  overflow: hidden;
+  color: $text-content;
+  font-size: $fz-main;
+
+  &.is-narrow{
+    grid-template-columns: 200px minmax(0, 720px);
+  }
+
+  // 图标列表：右侧加宽以容纳两列
+  &.is-icons{
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+.sd-pane{
+  background: $bg-lighter;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.sd-detail{
+  background: white;
+  padding: 12px;
+  overflow: auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.sd-toolbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: $text-subtitle;
+  font-size: $fz-small;
+}
+
+// 分组表单下方的「添加图标 / 删除分组」拉开间距
+.sd-form + .sd-toolbar{
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid $color-border-light;
+}
+
+.sd-list{
+  display: flex;
+  flex-flow: column nowrap;
+  height: 100%;
+  min-height: 0;
+  background: $bg-lighter;
+}
+
+.sd-list-head{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 8px;
+  font-size: $fz-small;
+  color: $text-subtitle;
+}
+
+.sd-list-actions{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd-list-body{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 6px 8px;
+}
+
+.sd-item{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: $radius;
+  cursor: pointer;
+  &.active{ background: $bg-list-active; }
+  &:hover:not(.active){ background: white; }
+}
+
+.sd-item-main{
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-item-title{
+  color: $text-title;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sd-item-sub{
+  margin-top: 2px;
+  font-size: $fz-small;
+  color: $text-subtitle;
+}
+
+.sd-thumb{
+  width: 52px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: $radius;
+  background: $bg-light;
+  flex-shrink: 0;
+}
+
+// 与编辑区 .sd-form input 同一套样式
+.sd-search-wrap{
+  margin: 0 10px 10px;
+}
+
+.sd-btn{
+  appearance: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: white;
+  color: $text-title;
+  font-size: $fz-small;
+  cursor: pointer;
+  &:hover{ background: $bg-light; }
+  &.danger{
+    color: $red;
+    border-color: transparent;
+    background: transparent;
+    &:hover{ background: color.adjust($red, $alpha: -0.9); }
+  }
+}
+
+.sd-flag{
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: white;
+  color: $text-subtitle;
+  font-size: $fz-small;
+  cursor: pointer;
+  input{ display: none; }
+  &.on{
+    color: $text-title;
+    background: $color-main;
+    border-color: $color-main;
+  }
+}
+
+.sd-handle{
+  width: 14px;
+  flex-shrink: 0;
+  color: $text-label;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.sd-form{
+  display: grid;
+  gap: 8px;
+  // 字段标题，不含 .sd-flag 开关
+  label:not(.sd-flag){
+    display: block;
+    margin-bottom: 4px;
+    font-size: $fz-small;
+    color: $text-label;
+  }
+  input:not([type="checkbox"]),
+  textarea,
+  select{
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    font-size: $fz-main;
+    color: $text-content;
+    background: white;
+  }
+  textarea{ resize: vertical; min-height: 64px; }
+}
+
+.sd-form-row{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sd-flags{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sd-empty{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  color: $text-subtitle;
+}
+
+.sd-icon-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.sd-icon-row{
+  display: grid;
+  grid-template-columns: 14px 64px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px;
+  border: 1px solid $color-border-light;
+  border-radius: $radius;
+  background: $bg-lighter;
+  min-width: 0;
+}
+
+.sd-icon-fields{
+  min-width: 0;
+  // 复用 .sd-form 的 label + input 样式
+  .sd-flags{
+    margin-top: 2px;
+  }
+}
+
+.sd-movie{
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.sd-table{
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 6px;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+  background: white;
+  border-radius: 0;
+  overflow: auto;
+}
+
+.sd-table-row{
+  display: grid;
+  grid-template-columns: 14px 52px minmax(0, 1.6fr) 160px auto;
+  gap: 8px;
+  align-items: center;
+  input[type="text"]{
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    font-size: $fz-main;
+    color: $text-content;
+  }
+}
+
+.sd-photos{
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+  background: white;
+  border-radius: 0;
+  overflow: auto;
+  .sd-toolbar{ margin-bottom: 12px; }
+}
+
+.sd-photo-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 10px;
+}
+
+.sd-photo{
+  width: 120px;
+  input{
+    width: 100%;
+    margin-top: 4px;
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    font-size: $fz-small;
+    color: $text-content;
+  }
+  .sd-photo-ops{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2px;
+  }
+}
+
+.sd-img{
+  display: block;
+  .preview{
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px dashed $color-border;
+    border-radius: $radius;
+    background: $bg-lighter;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-label;
+    font-size: $fz-small;
+    img{ width: 100%; height: 100%; object-fit: cover; }
+    &.empty:hover{ border-color: $color-main; color: $text-title; }
+  }
+  .url-input{
+    width: 100%;
+    margin-top: 6px;
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    font-size: $fz-small;
+    color: $text-content;
+  }
+  .hidden-input{ display: none; }
+  &.is-icon .preview{ width: 64px; height: 64px; aspect-ratio: auto; }
+  &.is-poster .preview{ aspect-ratio: 2 / 3; }
+  &.is-photo .preview{
+    width: 120px;
+    height: 120px;
+    aspect-ratio: auto;
+  }
+}
+
+.hidden-input{ display: none; }
+
+@media (prefers-color-scheme: dark) {
+  .sd-board{ background: $dark-border; color: $dark-text-title; }
+  .sd-list, .sd-pane, .sd-table, .sd-photos{ background: $dark-bg-td; }
+  .sd-detail{ background: $dark-bg-td; }
+  .sd-item.active{ background: $dark-bg-td-active; }
+  .sd-item:hover:not(.active){ background: $dark-bg-main; }
+  .sd-item-title{ color: $dark-text-title; }
+  .sd-btn, .sd-form input, .sd-form textarea, .sd-form select,
+  .sd-table-row input, .sd-photo input, .sd-img .url-input{
+    background: $dark-bg-main;
+    border-color: $dark-border;
+    color: $dark-text-title;
+  }
+  .sd-flag{
+    background: $dark-bg-main;
+    border-color: $dark-border;
+    color: $dark-text-subtitle;
+    &.on{ color: $text-title; background: $color-main; border-color: $color-main; }
+  }
+  .sd-img .preview{ background: $dark-bg-main; border-color: $dark-border; }
+  .sd-icon-row{
+    background: $dark-bg-main;
+    border-color: $dark-border;
+  }
+  .sd-form + .sd-toolbar{
+    border-top-color: $dark-border;
+  }
+}

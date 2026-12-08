@@ -1,0 +1,84 @@
+@use "sass:color" as color;
+@use "../../scss/plugin" as *;
+
+:deep(.page-title){
+  flex-shrink: 0;
+}
+
+.sd-tabs{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 16px;
+  flex-grow: 1;
+}
+
+.sd-tab{
+  appearance: none;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: color.adjust(white, $alpha: -0.25);
+  font-size: $fz-main;
+  cursor: pointer;
+  &:hover{ color: white; background: color.adjust(white, $alpha: -0.88); }
+  &.active{
+    color: $text-title;
+    background: $color-main;
+    font-weight: bold;
+  }
+}
+
+.sd-dirty{
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: $color-main;
+  vertical-align: 1px;
+  .active &{ background: $text-title; }
+}
+
+.sd-header-btn{
+  appearance: none;
+  height: 28px;
+  margin-left: 6px;
+  padding: 0 12px;
+  border: none;
+  border-radius: $radius;
+  background: color.adjust(white, $alpha: -0.86);
+  color: white;
+  font-size: $fz-small;
+  cursor: pointer;
+  &:hover{ background: color.adjust(white, $alpha: -0.78); }
+  &.primary{
+    color: $text-title;
+    font-weight: bold;
+    background: $color-main;
+    &:hover{ background: color.adjust($color-main, $lightness: -6%); }
+  }
+}
+
+.sd-tip{
+  padding: 48px 20px;
+  text-align: center;
+  color: $text-about-subtitle;
+  line-height: 1.7;
+}
+
+// 占满 MenuPanelContainer 可视高度
+.sd-fill{
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-flow: column nowrap;
+
+  > *{
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

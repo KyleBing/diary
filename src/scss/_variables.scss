@@ -48,6 +48,7 @@ $radius-small: 3px;   // 一些不需要圆角的
 $radius-mobile: 7px;
 $radius-pc: 10px;
 $radius-whole-ui: 10px;
+$radius: $radius-small; // 通用控件圆角
 
 // Font size
 $fz-list-header         : 24px;

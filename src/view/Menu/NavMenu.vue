@@ -244,6 +244,18 @@ const MENU_LIST = [
         }
     },
     {
+        name: '站点数据',
+        isShowInMobile: false,
+        isShowInPC: true,
+        isNeedAdmin: false,
+        icon: SVG_ICONS.tab_icons.listDetail,
+        insideComponent: null,
+        addOnText: null,
+        onClick: () => {
+            goToPage('SiteData')
+        }
+    },
+    {
         name: '文件',
         isShowInMobile: true,
         isShowInPC: true,
