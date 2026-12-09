@@ -1,8 +1,6 @@
 <template>
     <PageHeader title="站点数据">
         <template #after-title>
-            <!-- 副标题紧挨主标题靠左，tabs 占中间 -->
-            <div class="sd-subtitle" v-if="headerSubtitle">{{ headerSubtitle }}</div>
             <div class="sd-tabs" v-if="!projectStore.isInMobileMode">
                 <button
                     v-for="tab in SITE_DATA_TABS"
@@ -15,12 +13,16 @@
                     <span v-if="dirtyMap[tab.key]" class="sd-dirty"/>
                 </button>
             </div>
+            <!-- 日记名：紧挨 tabs 右侧，靠左显示 -->
+            <div class="sd-subtitle" v-if="headerSubtitle">{{ headerSubtitle }}</div>
         </template>
         <template v-if="!projectStore.isInMobileMode">
-            <button type="button" class="sd-header-btn" @click="reloadCurrent">重载</button>
-            <button type="button" class="sd-header-btn primary" title="⌘S / Ctrl+S" @click="saveCurrent">
-                {{ saving ? '保存中…' : (isCreateMode ? '创建并保存' : '保存') }}
-            </button>
+            <div class="sd-header-actions">
+                <button type="button" class="sd-header-btn" @click="reloadCurrent">重载</button>
+                <button type="button" class="sd-header-btn primary" title="⌘S / Ctrl+S" @click="saveCurrent">
+                    {{ saving ? '保存中…' : (isCreateMode ? '创建并保存' : '保存') }}
+                </button>
+            </div>
         </template>
     </PageHeader>
 

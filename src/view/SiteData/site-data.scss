@@ -8,24 +8,32 @@
   flex-shrink: 0;
 }
 
+.sd-tabs{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 12px 0 16px;
+  flex-shrink: 0;
+}
+
+// 日记名紧挨 tabs 右侧靠左，不挤到保存按钮旁
 .sd-subtitle{
-  flex-shrink: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  margin-left: 10px;
+  margin-right: 12px;
   color: color.adjust(white, $alpha: -0.6);
   font-size: $fz-main;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.sd-tabs{
+.sd-header-actions{
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin: 0 16px;
-  flex-grow: 1;
-  min-width: 0;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .sd-tab{
