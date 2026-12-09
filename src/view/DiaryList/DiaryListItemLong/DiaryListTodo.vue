@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {EntityDiaryForm} from "@/view/DiaryList/Diary.ts";
 import { TodoEntity } from '@/entity/Todo';
 import { useProjectStore } from "@/pinia/useProjectStore";
@@ -53,6 +53,10 @@ onMounted(()=>{
             event.preventDefault()
         }
     }
+})
+
+onBeforeUnmount(() => {
+    window.onkeydown = null
 })
 
 watch(() => props.diary, newValue => {

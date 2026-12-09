@@ -4,7 +4,8 @@
 // 站点数据编辑：单一工作台，避免卡片套卡片
 .sd-board{
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  // 左侧列表加宽，方便看标题 / 英文名 / 时间
+  grid-template-columns: 340px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 1px;
   height: 100%;
@@ -16,12 +17,12 @@
   font-size: $fz-main;
 
   &.is-narrow{
-    grid-template-columns: 200px minmax(0, 720px);
+    grid-template-columns: 280px minmax(0, 720px);
   }
 
-  // 图标列表：右侧加宽以容纳两列
+  // 图标列表：左侧同宽，右侧自适应多列
   &.is-icons{
-    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
   }
 }
 
@@ -95,8 +96,25 @@
   padding: 7px 8px;
   border-radius: $radius;
   cursor: pointer;
-  &.active{ background: $bg-list-active; }
   &:hover:not(.active){ background: white; }
+
+  // 选中：主题黑底；标题白，次要信息保持浅色
+  &.active{
+    background: $bg-main;
+    .sd-item-title{ color: white; }
+    .sd-item-sub,
+    .sd-item-en{ color: rgba(white, 0.55); }
+    .sd-handle{ color: rgba(white, 0.45); }
+    .sd-item-icon-btn{
+      opacity: 0.9;
+      &:hover{ background: rgba(white, 0.12); }
+      &.is-danger:hover{ background: color.adjust($red, $alpha: -0.75); }
+    }
+  }
+
+  // 列表行内图标默认略淡，悬停/选中更清晰（尺寸由 SdIconBtn 统一）
+  .sd-item-icon-btn{ opacity: 0.55; }
+  &:hover .sd-item-icon-btn{ opacity: 1; }
 }
 
 .sd-item-main{
@@ -115,6 +133,25 @@
   margin-top: 2px;
   font-size: $fz-small;
   color: $text-subtitle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sd-fav-mark{
+  margin-right: 4px;
+  color: #FF3B30;
+  font-size: $fz-small;
+}
+
+// 英文名：标题下浅色一行
+.sd-item-en{
+  margin-top: 2px;
+  font-size: $fz-small;
+  color: $text-label;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sd-thumb{
@@ -200,7 +237,11 @@
     color: $text-content;
     background: white;
   }
-  textarea{ resize: vertical; min-height: 64px; }
+  textarea{
+    resize: vertical;
+    min-height: 0;
+    line-height: 1.4;
+  }
 }
 
 .sd-form-row{
@@ -225,7 +266,8 @@
 
 .sd-icon-grid{
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  // 每列最少 400px，按宽度自动决定列数
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
   gap: 8px 12px;
 }
 
@@ -239,6 +281,7 @@
   border-radius: $radius;
   background: $bg-lighter;
   min-width: 0;
+  .sd-item-icon-btn{ opacity: 1; }
 }
 
 .sd-icon-fields{
@@ -301,21 +344,25 @@
 
 .sd-photo{
   width: 120px;
-  input{
+  input,
+  textarea{
     width: 100%;
     margin-top: 4px;
-    height: 26px;
-    padding: 0 6px;
+    padding: 4px 6px;
     border: 1px solid $color-border;
     border-radius: $radius;
     font-size: $fz-small;
     color: $text-content;
+    resize: vertical;
+    line-height: 1.4;
   }
+  input{ height: 26px; }
   .sd-photo-ops{
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: 2px;
+    .sd-item-icon-btn{ opacity: 1; }
   }
 }
 
@@ -340,12 +387,18 @@
   .url-input{
     width: 100%;
     margin-top: 6px;
-    height: 26px;
-    padding: 0 6px;
+    padding: 4px 6px;
     border: 1px solid $color-border;
     border-radius: $radius;
     font-size: $fz-small;
     color: $text-content;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  input.url-input{
+    height: 26px;
+    padding: 0 6px;
+    resize: none;
   }
   .hidden-input{ display: none; }
   &.is-icon .preview{ width: 64px; height: 64px; aspect-ratio: auto; }
@@ -363,11 +416,18 @@
   .sd-board{ background: $dark-border; color: $dark-text-title; }
   .sd-list, .sd-pane, .sd-table, .sd-photos{ background: $dark-bg-td; }
   .sd-detail{ background: $dark-bg-td; }
-  .sd-item.active{ background: $dark-bg-td-active; }
+  .sd-item.active{
+    background: $bg-main;
+    .sd-item-title{ color: white; }
+    .sd-item-sub,
+    .sd-item-en{ color: rgba(white, 0.55); }
+    .sd-handle{ color: rgba(white, 0.45); }
+  }
   .sd-item:hover:not(.active){ background: $dark-bg-main; }
   .sd-item-title{ color: $dark-text-title; }
+  .sd-item-en{ color: $dark-text-subtitle; }
   .sd-btn, .sd-form input, .sd-form textarea, .sd-form select,
-  .sd-table-row input, .sd-photo input, .sd-img .url-input{
+  .sd-table-row input, .sd-photo input, .sd-photo textarea, .sd-img .url-input{
     background: $dark-bg-main;
     border-color: $dark-border;
     color: $dark-text-title;

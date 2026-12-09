@@ -7,8 +7,17 @@
             {{ uploading ? `${progress}%` : '上传' }}
         </div>
         <input ref="inputRef" class="hidden-input" type="file" accept="image/*" @change="onFileChange">
+        <!-- 电影海报链接较长，用两行 textarea -->
+        <textarea
+            v-if="!hideUrl && variant === 'poster'"
+            class="url-input"
+            rows="2"
+            :value="modelValue"
+            placeholder="图片地址"
+            @change="onManualInput"
+        />
         <input
-            v-if="!hideUrl"
+            v-else-if="!hideUrl"
             class="url-input"
             type="text"
             :value="modelValue"
@@ -65,7 +74,7 @@ function triggerPick() {
 }
 
 function onManualInput(event: Event) {
-    const value = (event.target as HTMLInputElement).value.trim()
+    const value = ((event.target as HTMLInputElement | HTMLTextAreaElement).value || '').trim()
     if (!value) {
         emit('update:modelValue', '')
         return

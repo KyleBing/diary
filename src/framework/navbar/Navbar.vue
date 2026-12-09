@@ -79,12 +79,8 @@
                     <TabIcon icon="银行卡"/>
                 </div>
                 <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="goToPage('PasswordVault')">
-                    <TabIcon icon="密码" title="密码管理"/>
-                </div>
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="goToPage('Screenplay')">
-                    <TabIcon icon="剧本" title="剧本"/>
+                     @click="goToPage('SiteData')">
+                    <TabIcon icon="列表详情" title="站点数据"/>
                 </div>
                 <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
                      @click="goToPage('Bill')">

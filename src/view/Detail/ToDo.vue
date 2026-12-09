@@ -113,7 +113,7 @@
 
 <script lang="ts" setup>
 import diaryApi from "@/api/diaryApi.ts"
-import {onMounted, ref, watch, nextTick, computed} from "vue";
+import {onBeforeUnmount, onMounted, ref, watch, nextTick, computed} from "vue";
 import {EntityDiaryForm, DiarySubmitEntity} from "@/view/DiaryList/Diary.ts";
 import {dateFormatter, popMessage, temperatureProcessCTS} from "@/utility.ts";
 import {useProjectStore} from "@/pinia/useProjectStore.ts";
@@ -164,6 +164,11 @@ onMounted(()=>{
             saveDiary(true)
         }
     }
+})
+
+onBeforeUnmount(() => {
+    // 离开待办详情时摘掉全局快捷键，避免其它页误触发保存
+    window.onkeydown = null
 })
 
 const todoListShow = computed({

@@ -6,6 +6,7 @@ export const SITE_DATA_KEYWORDS = {
     movieShare: '首页-电影分享',
     musicVip: '网易云VIP会员分享.json',
     photos: '/me 个人照片 json 数据.json',
+    timeline: '首页-时间轴.json',
 } as const
 
 export type SiteDataTabKey = keyof typeof SITE_DATA_KEYWORDS
@@ -15,6 +16,7 @@ export const SITE_DATA_TABS: Array<{ key: SiteDataTabKey, label: string }> = [
     {key: 'movieShare', label: '电影分享'},
     {key: 'musicVip', label: '网易云 VIP'},
     {key: 'photos', label: '个人照片'},
+    {key: 'timeline', label: '时间轴'},
 ]
 
 let uidSeed = 1
@@ -72,6 +74,124 @@ export interface PhotoEntity {
     date?: string
 }
 
+// 时间轴分类 key 可自定义（存进日记 JSON）
+export type TimelineCategoryKey = string
+
+export interface TimelineCategoryEntity {
+    __uid?: string
+    key: TimelineCategoryKey
+    title: string
+    color: string
+}
+
+// 默认分类种子：新日记或旧数据无 categories 定义时使用
+export const DEFAULT_TIMELINE_CATEGORIES: Array<TimelineCategoryEntity> = [
+    {key: 'web', title: 'Web 应用', color: '#5856D6'},
+    {key: 'wubi', title: '五笔输入', color: '#FF2D70'},
+    {key: 'data', title: '参数大全', color: '#007AFF'},
+    {key: 'canvas', title: 'Canvas', color: '#FF9500'},
+    {key: 'theme', title: '掌机主题', color: '#4CD964'},
+    {key: 'hardware', title: '硬件固件', color: '#5AC8FA'},
+    {key: 'tool', title: '小工具', color: '#8E8E93'},
+    {key: 'ios', title: 'iOS App', color: '#0071E3'},
+]
+
+/** @deprecated 兼容旧引用名 */
+export const TIMELINE_CATEGORIES = DEFAULT_TIMELINE_CATEGORIES
+
+export interface TimelineItemEntity {
+    __uid?: string
+    title: string
+    description: string
+    categories: Array<TimelineCategoryKey> // 可多选
+    /** @deprecated 旧单类别字段，读取时会并入 categories */
+    category?: TimelineCategoryKey
+    start: string // YYYY-MM
+    end?: string  // 空表示进行中
+    link: string
+    stars?: number
+    fav?: boolean // 特别喜欢
+}
+
+// 日记正文结构：分类定义 + 项目列表
+export interface TimelineDataEntity {
+    categories: Array<TimelineCategoryEntity>
+    items: Array<TimelineItemEntity>
+}
+
+// 兼容旧数据：category → categories
+export function categoriesOf(item: Pick<TimelineItemEntity, 'categories' | 'category'>): Array<TimelineCategoryKey> {
+    if (Array.isArray(item.categories) && item.categories.length) {
+        return item.categories.filter(Boolean)
+    }
+    if (item.category) return [item.category]
+    return []
+}
+
+export function normalizeTimelineItem(item: TimelineItemEntity, fallbackKey = 'web'): TimelineItemEntity {
+    const categories = categoriesOf(item)
+    return {
+        ...item,
+        categories: categories.length ? categories : [fallbackKey],
+        category: undefined,
+    }
+}
+
+export function createEmptyTimelineCategory(): TimelineCategoryEntity {
+    const key = `cat_${Date.now().toString(36)}`
+    return {
+        __uid: nextUid(),
+        key,
+        title: '新分类',
+        color: '#8E8E93',
+    }
+}
+
+// 解析时间轴日记：兼容旧版纯数组
+export function parseTimelineContent(content: string): TimelineDataEntity {
+    if (!content || !content.trim()) {
+        return {
+            categories: DEFAULT_TIMELINE_CATEGORIES.map(cat => ({...cat, __uid: nextUid()})),
+            items: [],
+        }
+    }
+    const data = JSON.parse(content)
+    if (Array.isArray(data)) {
+        const cats = DEFAULT_TIMELINE_CATEGORIES.map(cat => ({...cat, __uid: nextUid()}))
+        return {
+            categories: cats,
+            items: data.map((item: TimelineItemEntity) => normalizeTimelineItem(item, cats[0]?.key || 'web')),
+        }
+    }
+    if (data && typeof data === 'object') {
+        const rawCats = Array.isArray(data.categories) ? data.categories : []
+        const categories = (rawCats.length ? rawCats : DEFAULT_TIMELINE_CATEGORIES).map((cat: TimelineCategoryEntity) => ({
+            __uid: cat.__uid || nextUid(),
+            key: String(cat.key || nextUid()),
+            title: String(cat.title || '未命名'),
+            color: String(cat.color || '#8E8E93'),
+        }))
+        const fallback = categories[0]?.key || 'web'
+        const rawItems = Array.isArray(data.items) ? data.items : []
+        return {
+            categories,
+            items: rawItems.map((item: TimelineItemEntity) => normalizeTimelineItem(item, fallback)),
+        }
+    }
+    throw new Error('时间轴内容格式无效')
+}
+
+export function serializeTimelineContent(data: TimelineDataEntity): string {
+    const categories = stripInternalFields(data.categories).map(cat => ({
+        key: cat.key,
+        title: cat.title || '未命名',
+        color: cat.color || '#8E8E93',
+    }))
+    const fallback = categories[0]?.key || 'web'
+    const items = cleanTimelineItemsForSave(data.items, fallback)
+    return prettyJson({categories, items})
+}
+
 export function createEmptyIcon(): IconItemEntity {
     return {
         __uid: nextUid(),
@@ -127,6 +247,20 @@ export function createEmptyPhoto(): PhotoEntity {
         __uid: nextUid(),
         value: '',
         note: '',
+    }
+}
+
+export function createEmptyTimelineItem(defaultCategory = 'web'): TimelineItemEntity {
+    return {
+        __uid: nextUid(),
+        title: '',
+        description: '',
+        categories: [defaultCategory],
+        start: '',
+        end: '',
+        link: '',
+        stars: undefined,
+        fav: false,
     }
 }
 
@@ -188,6 +322,34 @@ export function parseJsonArrayContent<T>(content: string, fallback: T[]): T[] {
 
 export function prettyJson(data: unknown): string {
     return JSON.stringify(data, null, 2)
+}
+
+// 时间轴项目：去掉空 end / 无效 stars，只保留 categories
+export function cleanTimelineItemsForSave(
+    list: Array<TimelineItemEntity>,
+    fallbackKey = 'web',
+): Array<Omit<TimelineItemEntity, '__uid' | 'category'>> {
+    return stripInternalFields(list).map(item => {
+        const cats = categoriesOf(item)
+        const next: Omit<TimelineItemEntity, '__uid' | 'category'> = {
+            title: item.title || '',
+            description: item.description || '',
+            categories: cats.length ? cats : [fallbackKey],
+            start: item.start || '',
+            link: item.link || '',
+        }
+        if (item.end) next.end = item.end
+        if (typeof item.stars === 'number' && !Number.isNaN(item.stars)) {
+            next.stars = item.stars
+        }
+        if (item.fav) next.fav = true
+        return next
+    })
+}
+
+/** @deprecated 使用 serializeTimelineContent */
+export function cleanTimelineForSave(list: Array<TimelineItemEntity>) {
+    return cleanTimelineItemsForSave(list)
 }
 
 // 图标预览：存储的是 key，展示时拼域名

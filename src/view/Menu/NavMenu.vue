@@ -220,9 +220,10 @@ const MENU_LIST = [
         }
     },
     {
+        // 收进侧栏菜单，不再放导航栏外层
         name: '密码',
         isShowInMobile: true,
-        isShowInPC: false,
+        isShowInPC: true,
         isNeedAdmin: false,
         icon: SVG_ICONS.tab_icons.key,
         insideComponent: null,
@@ -232,9 +233,10 @@ const MENU_LIST = [
         }
     },
     {
+        // 收进侧栏菜单，不再放导航栏外层
         name: '剧本',
         isShowInMobile: true,
-        isShowInPC: false,
+        isShowInPC: true,
         isNeedAdmin: false,
         icon: SVG_ICONS.tab_icons.script,
         insideComponent: null,
@@ -244,9 +246,10 @@ const MENU_LIST = [
         }
     },
     {
+        // 外层导航栏入口，侧栏不重复展示
         name: '站点数据',
         isShowInMobile: false,
-        isShowInPC: true,
+        isShowInPC: false,
         isNeedAdmin: false,
         icon: SVG_ICONS.tab_icons.listDetail,
         insideComponent: null,

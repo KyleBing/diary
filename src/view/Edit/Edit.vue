@@ -469,6 +469,9 @@ function addKeyboardEventListener(event: KeyboardEvent, textareaRef: Ref, diaryO
 
 onBeforeUnmount(() => {
     projectStore.editingDiaryTitle = '' // 离开编辑页，清空 navbar 标题
+    // 离开编辑页必须摘掉全局快捷键，否则其它页 Ctrl+S 仍会保存日记
+    window.onkeydown = null
+    window.onbeforeunload = null
     // 退出 Edit 之前，如果存在日记内容，缓存它。
     // 目前只有一个场景用到，就是屏幕窗口大小变化时， Edit 会消失再出现，结果就是
     // 会选择用户在这期间写的内容，这是极不应该的。

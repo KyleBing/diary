@@ -5,7 +5,7 @@
                 <span>电影 {{ modelValue.length }}</span>
                 <div class="sd-list-actions">
                     <button type="button" class="sd-btn" title="回到顶部" @click="scrollListTop">到顶</button>
-                    <button type="button" class="sd-btn" @click="addMovie">添加</button>
+                    <SdIconBtn kind="add" title="添加电影" @click="addMovie"/>
                 </div>
             </div>
             <div class="sd-form sd-search-wrap">
@@ -22,8 +22,15 @@
                         <img v-if="movie.poster" class="sd-thumb" :src="movie.poster" alt="" referrerpolicy="no-referrer">
                         <div class="sd-item-main">
                             <div class="sd-item-title">{{ movie.isNew ? 'NEW ' : '' }}{{ movie.title || '未命名' }}</div>
+                            <div class="sd-item-en" v-if="movie.titleEn">{{ movie.titleEn }}</div>
                             <div class="sd-item-sub">{{ movie.year || '' }}</div>
                         </div>
+                        <SdIconBtn
+                            kind="delete"
+                            danger
+                            :on-dark="index === activeIndex"
+                            @click.stop="askRemove($event, index)"
+                        />
                     </div>
                 </template>
             </draggable>
@@ -34,7 +41,6 @@
                 <label :class="['sd-flag', {on: movie.isNew}]">
                     <input v-model="movie.isNew" type="checkbox" @change="onToggleNew"> NEW
                 </label>
-                <button type="button" class="sd-btn danger" @click="removeMovie">删除这部</button>
             </div>
             <div class="sd-movie">
                 <QiniuImageField v-model="movie.poster" variant="poster" @update:modelValue="emitChange"/>
@@ -101,13 +107,23 @@
         </section>
 
         <section class="sd-pane sd-detail sd-empty" v-else>点「添加」写入一部电影</section>
+
+        <ConfirmNearToast
+            v-model="confirmShow"
+            :title="confirmTitle"
+            :x="confirmPos.x"
+            :y="confirmPos.y"
+            @confirm="doRemove"
+        />
     </div>
 </template>
 
 <script lang="ts" setup>
 import {computed, ref, watch} from 'vue'
 import draggable from 'vuedraggable'
+import ConfirmNearToast from '@/view/SiteData/ConfirmNearToast.vue'
 import QiniuImageField from '@/view/SiteData/QiniuImageField.vue'
+import SdIconBtn from '@/view/SiteData/SdIconBtn.vue'
 import {createEmptyMovie, MovieEntity} from '@/view/SiteData/siteData.ts'
 
 const props = defineProps<{ modelValue: Array<MovieEntity> }>()
@@ -119,6 +135,11 @@ const listBodyRef = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
 const movie = computed(() => props.modelValue[activeIndex.value] || null)
 const tagsText = computed(() => (movie.value?.tags || []).join('，'))
 
+const confirmShow = ref(false)
+const confirmTitle = ref('确认删除')
+const confirmPos = ref({x: 0, y: 0})
+const pendingRemoveIndex = ref(-1)
+
 watch(() => props.modelValue.length, (len) => {
     if (activeIndex.value >= len) activeIndex.value = Math.max(0, len - 1)
 })
@@ -127,7 +148,6 @@ function emitChange() {
     emit('update:modelValue', props.modelValue)
 }
 
-// 左侧列表滚回顶部
 function scrollListTop() {
     const raw = listBodyRef.value
     const el = (raw && '$el' in raw ? raw.$el : raw) as HTMLElement | null
@@ -148,10 +168,25 @@ function addMovie() {
     emitChange()
 }
 
-function removeMovie() {
-    if (!movie.value) return
-    if (!confirm(`删除「${movie.value.title}」？`)) return
-    props.modelValue.splice(activeIndex.value, 1)
+function askRemove(event: MouseEvent, index: number) {
+    const row = props.modelValue[index]
+    if (!row) return
+    pendingRemoveIndex.value = index
+    confirmTitle.value = '确认删除'
+    confirmPos.value = {x: event.clientX, y: event.clientY}
+    confirmShow.value = true
+}
+
+function doRemove() {
+    const index = pendingRemoveIndex.value
+    pendingRemoveIndex.value = -1
+    if (index < 0 || index >= props.modelValue.length) return
+    props.modelValue.splice(index, 1)
+    if (activeIndex.value >= props.modelValue.length) {
+        activeIndex.value = Math.max(0, props.modelValue.length - 1)
+    } else if (index < activeIndex.value) {
+        activeIndex.value -= 1
+    }
     emitChange()
 }
 
