@@ -59,14 +59,10 @@ defineOptions({ name: 'List' }) // KeepAlive include 按组件名匹配
 
 const userConfigStore = useUserConfigStore()
 
-/** 与 ToDo 解析一致：以 - 或 = 开头的行为一条待办；隐藏已完成时只计未完成 */
+/** 与 ToDo 解析一致：以 - 开头为未完成；列表数量始终只计未完成，与是否隐藏已完成无关 */
 function countTodoItemsInContent(content: string | undefined): number {
     if (!content) return 0
-    const lines = content.split('\n').filter(line => /^[\-=]/.test(line))
-    if (userConfigStore.isHideCompletedTodos) {
-        return lines.filter(line => line.startsWith('-')).length
-    }
-    return lines.length
+    return content.split('\n').filter(line => line.startsWith('-')).length
 }
 import { useStatisticStore } from "@/pinia/useStatisticStore"
 const projectStore = useProjectStore()
