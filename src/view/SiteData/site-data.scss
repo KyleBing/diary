@@ -92,6 +92,10 @@
   line-height: 1.7;
 }
 
+@media (prefers-color-scheme: dark) {
+  .sd-tip{ color: $dark-text-subtitle; }
+}
+
 // 占满 MenuPanelContainer 可视高度
 .sd-fill{
   flex: 1 1 auto;

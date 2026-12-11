@@ -19,7 +19,7 @@
                         <SdIconBtn
                             kind="delete"
                             danger
-                            :on-dark="index === activeIndex"
+                            :on-light="index === activeIndex"
                             @click.stop="askRemoveGroup($event, index)"
                         />
                     </div>

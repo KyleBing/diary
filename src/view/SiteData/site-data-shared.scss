@@ -98,17 +98,21 @@
   cursor: pointer;
   &:hover:not(.active){ background: white; }
 
-  // 选中：主题黑底；标题白，次要信息保持浅色
+  // 选中：主题黄底，深色字（暗黑下列表灰底上要够明显）
   &.active{
-    background: $bg-main;
-    .sd-item-title{ color: white; }
+    background: $color-main;
+    .sd-item-title{ color: $text-title; }
     .sd-item-sub,
-    .sd-item-en{ color: rgba(white, 0.55); }
-    .sd-handle{ color: rgba(white, 0.45); }
+    .sd-item-en{ color: rgba(black, 0.55); }
+    .sd-handle{ color: rgba(black, 0.45); }
+    .sd-new-tag{
+      background: $text-title;
+      color: $color-main;
+    }
     .sd-item-icon-btn{
       opacity: 0.9;
-      &:hover{ background: rgba(white, 0.12); }
-      &.is-danger:hover{ background: color.adjust($red, $alpha: -0.75); }
+      &:hover{ background: rgba(black, 0.08); }
+      &.is-danger:hover{ background: color.adjust($red, $alpha: -0.85); }
     }
   }
 
@@ -123,10 +127,47 @@
 }
 
 .sd-item-title{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   color: $text-title;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  > span:first-child{
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.sd-new-tag{
+  flex-shrink: 0;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: $color-main;
+  color: $text-title;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+}
+
+.sd-empty-box{
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 12px;
+  p{ margin: 0; }
+  .sd-btn.primary{
+    height: 32px;
+    padding: 0 16px;
+    border: none;
+    background: $color-main;
+    color: $text-title;
+    font-weight: bold;
+    &:hover{ background: color.adjust($color-main, $lightness: -6%); }
+  }
 }
 
 .sd-item-sub{
@@ -163,9 +204,32 @@
   flex-shrink: 0;
 }
 
-// 与编辑区 .sd-form input 同一套样式
+// 与编辑区 .sd-form input 同一套样式；右侧预留清空按钮
 .sd-search-wrap{
+  position: relative;
   margin: 0 10px 10px;
+  input{
+    padding-right: 28px;
+  }
+}
+.sd-search-clear{
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  line-height: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: $text-label;
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+  &:hover{
+    color: $text-title;
+    background: rgba(black, 0.06);
+  }
 }
 
 .sd-btn{
@@ -179,6 +243,13 @@
   font-size: $fz-small;
   cursor: pointer;
   &:hover{ background: $bg-light; }
+  &.primary{
+    border-color: $color-main;
+    background: $color-main;
+    color: $text-title;
+    font-weight: bold;
+    &:hover{ background: color.adjust($color-main, $lightness: -6%); }
+  }
   &.danger{
     color: $red;
     border-color: transparent;
@@ -323,6 +394,7 @@
     border-radius: $radius;
     font-size: $fz-main;
     color: $text-content;
+    background: white;
   }
 }
 
@@ -353,6 +425,7 @@
     border-radius: $radius;
     font-size: $fz-small;
     color: $text-content;
+    background: white;
     resize: vertical;
     line-height: 1.4;
   }
@@ -392,6 +465,7 @@
     border-radius: $radius;
     font-size: $fz-small;
     color: $text-content;
+    background: white;
     line-height: 1.4;
     resize: vertical;
   }
@@ -413,37 +487,113 @@
 .hidden-input{ display: none; }
 
 @media (prefers-color-scheme: dark) {
+  // 原生控件跟暗色，避免系统白底
+  .sd-board,
+  .sd-table,
+  .sd-photos{
+    color-scheme: dark;
+  }
+
   .sd-board{ background: $dark-border; color: $dark-text-title; }
   .sd-list, .sd-pane, .sd-table, .sd-photos{ background: $dark-bg-td; }
   .sd-detail{ background: $dark-bg-td; }
-  .sd-item.active{
-    background: $bg-main;
-    .sd-item-title{ color: white; }
-    .sd-item-sub,
-    .sd-item-en{ color: rgba(white, 0.55); }
-    .sd-handle{ color: rgba(white, 0.45); }
+
+  .sd-toolbar,
+  .sd-list-head,
+  .sd-item-sub,
+  .sd-empty{
+    color: $dark-text-subtitle;
   }
-  .sd-item:hover:not(.active){ background: $dark-bg-main; }
+  // label 对比度：不用过暗的 $dark-text-label（在 td 底上几乎看不见）
+  .sd-handle{ color: $dark-text-subtitle; }
   .sd-item-title{ color: $dark-text-title; }
   .sd-item-en{ color: $dark-text-subtitle; }
-  .sd-btn, .sd-form input, .sd-form textarea, .sd-form select,
-  .sd-table-row input, .sd-photo input, .sd-photo textarea, .sd-img .url-input{
-    background: $dark-bg-main;
-    border-color: $dark-border;
-    color: $dark-text-title;
+
+  .sd-item.active{
+    background: $color-main;
+    .sd-item-title{ color: $text-title; }
+    .sd-item-sub,
+    .sd-item-en{ color: rgba(black, 0.55); }
+    .sd-handle{ color: rgba(black, 0.45); }
+    .sd-new-tag{
+      background: $text-title;
+      color: $color-main;
+    }
   }
+  .sd-item:hover:not(.active){ background: $dark-bg-main; }
+
+  .sd-form label:not(.sd-flag){
+    color: $dark-text-subtitle;
+  }
+
+  // 选择器特异性需 ≥ 浅色规则，否则白底/深字盖不过来
+  .sd-btn{
+    background: $dark-bg-dark;
+    border: 1px solid $dark-border-active;
+    color: $dark-text-title;
+    &:hover{ background: $dark-bg-td-active; }
+    &.danger{
+      color: $red;
+      background: transparent;
+      border-color: transparent;
+      &:hover{ background: color.adjust($red, $alpha: -0.82); }
+    }
+    &.primary{
+      color: $text-title;
+      background: $color-main;
+      border-color: $color-main;
+    }
+  }
+
+  .sd-form input:not([type="checkbox"]),
+  .sd-form textarea,
+  .sd-form select,
+  .sd-table-row input[type="text"],
+  .sd-photo input,
+  .sd-photo textarea,
+  .sd-img .url-input,
+  .sd-img input.url-input,
+  .sd-img textarea.url-input{
+    background: $dark-bg-dark;
+    border: 1px solid $dark-border-active;
+    color: $dark-text-title;
+    caret-color: $dark-text-title;
+    &::placeholder{ color: $dark-text-subtitle; }
+    // 浏览器自动填充别再刷回白底
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus{
+      -webkit-text-fill-color: $dark-text-title;
+      box-shadow: 0 0 0 1000px $dark-bg-dark inset;
+      transition: background-color 99999s ease-out;
+    }
+  }
+
   .sd-flag{
-    background: $dark-bg-main;
-    border-color: $dark-border;
+    background: $dark-bg-dark;
+    border: 1px solid $dark-border-active;
     color: $dark-text-subtitle;
     &.on{ color: $text-title; background: $color-main; border-color: $color-main; }
   }
-  .sd-img .preview{ background: $dark-bg-main; border-color: $dark-border; }
+  .sd-img .preview{
+    background: $dark-bg-dark;
+    border-color: $dark-border-active;
+    color: $dark-text-subtitle;
+    &.empty:hover{ color: $dark-text-title; border-color: $color-main; }
+  }
+  .sd-thumb{ background: $dark-bg-dark; }
   .sd-icon-row{
     background: $dark-bg-main;
     border-color: $dark-border;
   }
   .sd-form + .sd-toolbar{
     border-top-color: $dark-border;
+  }
+  .sd-search-clear{
+    color: $dark-text-subtitle;
+    &:hover{
+      color: $dark-text-title;
+      background: rgba(white, 0.1);
+    }
   }
 }

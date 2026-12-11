@@ -251,7 +251,7 @@ const MENU_LIST = [
         isShowInMobile: false,
         isShowInPC: false,
         isNeedAdmin: false,
-        icon: SVG_ICONS.tab_icons.listDetail,
+        icon: SVG_ICONS.tab_icons.dataSource,
         insideComponent: null,
         addOnText: null,
         onClick: () => {

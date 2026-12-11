@@ -80,7 +80,7 @@
                 </div>
                 <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
                      @click="goToPage('SiteData')">
-                    <TabIcon icon="列表详情" title="站点数据"/>
+                    <TabIcon icon="数据源" title="站点数据"/>
                 </div>
                 <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
                      @click="goToPage('Bill')">

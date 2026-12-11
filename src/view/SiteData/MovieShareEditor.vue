@@ -5,11 +5,17 @@
                 <span>电影 {{ modelValue.length }}</span>
                 <div class="sd-list-actions">
                     <button type="button" class="sd-btn" title="回到顶部" @click="scrollListTop">到顶</button>
-                    <SdIconBtn kind="add" title="添加电影" @click="addMovie"/>
+                    <button type="button" class="sd-btn primary" @click="addMovie">添加</button>
                 </div>
             </div>
             <div class="sd-form sd-search-wrap">
                 <input v-model.trim="keyword" type="text" placeholder="搜索">
+                <span
+                    class="sd-search-clear"
+                    v-show="keyword.length > 0"
+                    title="清空"
+                    @mousedown.prevent="keyword = ''"
+                >✕</span>
             </div>
             <draggable ref="listBodyRef" class="sd-list-body" :list="modelValue" item-key="__uid" handle=".sd-handle" @end="emitChange">
                 <template #item="{ element: movie, index }">
@@ -21,14 +27,17 @@
                         <span class="sd-handle">⠿</span>
                         <img v-if="movie.poster" class="sd-thumb" :src="movie.poster" alt="" referrerpolicy="no-referrer">
                         <div class="sd-item-main">
-                            <div class="sd-item-title">{{ movie.isNew ? 'NEW ' : '' }}{{ movie.title || '未命名' }}</div>
+                            <div class="sd-item-title">
+                                <span>{{ movie.title || '未命名' }}</span>
+                                <span v-if="movie.isNew" class="sd-new-tag">NEW</span>
+                            </div>
                             <div class="sd-item-en" v-if="movie.titleEn">{{ movie.titleEn }}</div>
                             <div class="sd-item-sub">{{ movie.year || '' }}</div>
                         </div>
                         <SdIconBtn
                             kind="delete"
                             danger
-                            :on-dark="index === activeIndex"
+                            :on-light="index === activeIndex"
                             @click.stop="askRemove($event, index)"
                         />
                     </div>
@@ -72,22 +81,16 @@
                         </div>
                         <div>
                             <label>星级</label>
-                            <input v-model.number="movie.stars" type="number" min="1" max="5" @change="emitChange">
+                            <StarRating v-model="movie.stars" @change="emitChange"/>
                         </div>
                     </div>
                     <div>
                         <label>推荐语</label>
                         <textarea v-model="movie.note" rows="3" @change="emitChange"/>
                     </div>
-                    <div class="sd-form-row">
-                        <div>
-                            <label>链接</label>
-                            <input v-model="movie.link" type="text" @change="emitChange">
-                        </div>
-                        <div>
-                            <label>按钮文字</label>
-                            <input v-model="movie.linkText" type="text" @change="emitChange">
-                        </div>
+                    <div>
+                        <label>链接</label>
+                        <input v-model="movie.link" type="text" @change="emitChange">
                     </div>
                     <div class="sd-form-row">
                         <div>
@@ -106,7 +109,12 @@
             </div>
         </section>
 
-        <section class="sd-pane sd-detail sd-empty" v-else>点「添加」写入一部电影</section>
+        <section class="sd-pane sd-detail sd-empty" v-else>
+            <div class="sd-empty-box">
+                <p>还没有电影</p>
+                <button type="button" class="sd-btn primary" @click="addMovie">添加电影</button>
+            </div>
+        </section>
 
         <ConfirmNearToast
             v-model="confirmShow"
@@ -124,6 +132,7 @@ import draggable from 'vuedraggable'
 import ConfirmNearToast from '@/view/SiteData/ConfirmNearToast.vue'
 import QiniuImageField from '@/view/SiteData/QiniuImageField.vue'
 import SdIconBtn from '@/view/SiteData/SdIconBtn.vue'
+import StarRating from '@/view/SiteData/StarRating.vue'
 import {createEmptyMovie, MovieEntity} from '@/view/SiteData/siteData.ts'
 
 const props = defineProps<{ modelValue: Array<MovieEntity> }>()

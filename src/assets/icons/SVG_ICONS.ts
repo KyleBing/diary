@@ -20,6 +20,7 @@ import tab_eye_open from "./tab/eye_open.svg?url"
 import tab_list_simple from "./tab/list_simple.svg?url"
 import tab_list_detail from "./tab/list_detail.svg?url"
 import tab_list_waterfall from "./tab/waterfall.svg?url"
+import tab_data_source from "./tab/data_source.svg?url"
 import tab_statistics from "./tab/statistics.svg?url"
 import tab_key from "./tab/key.svg?url"
 import tab_script from "./tab/script.svg?url"
@@ -45,6 +46,7 @@ import todo_edit from "./todo/edit.svg?url"
 import todo_delete from "./todo/delete.svg?url"
 import todo_sort from "./todo/sort.svg?url"
 import todo_confirm from "./todo/confirm.svg?url"
+import todo_copy from "./todo/copy.svg?url"
 
 import tab_invitation_black from "./tab/invitation_black.svg?url"
 import tab_add_black from "./tab/add_black.svg?url"
@@ -65,6 +67,7 @@ import tab_eye_open_black from "./tab/eye_open_black.svg?url"
 import tab_list_simple_black from "./tab/list_simple_black.svg?url"
 import tab_list_detail_black from "./tab/list_detail_black.svg?url"
 import tab_list_waterfall_black from "./tab/waterfall_black.svg?url"
+import tab_data_source_black from "./tab/data_source_black.svg?url"
 import tab_statistics_black from "./tab/statistics_black.svg?url"
 import tab_key_black from "./tab/key_black.svg?url"
 import tab_script_black from "./tab/script_black.svg?url"
@@ -90,6 +93,7 @@ import todo_edit_black from "./todo/edit_black.svg?url"
 import todo_delete_black from "./todo/delete_black.svg?url"
 import todo_sort_black from "./todo/sort_black.svg?url"
 import todo_confirm_black from "./todo/confirm_black.svg?url"
+import todo_copy_black from "./todo/copy_black.svg?url"
 
 
 // LOGO
@@ -213,6 +217,7 @@ export default {
         listSimple: tab_list_simple,
         listDetail: tab_list_detail,
         listWaterfall: tab_list_waterfall,
+        dataSource: tab_data_source,
         calendar: tab_calendar,
         calendar_active: tab_calendar_active,
         statistics: tab_statistics,
@@ -240,6 +245,7 @@ export default {
         delete: todo_delete,
         sort: todo_sort,
         confirm: todo_confirm,
+        copy: todo_copy,
     },
     tab_icons_black: {
         invitation: tab_invitation_black,
@@ -261,6 +267,7 @@ export default {
         listSimple: tab_list_simple_black,
         listDetail: tab_list_detail_black,
         listWaterfall: tab_list_waterfall_black,
+        dataSource: tab_data_source_black,
         calendar: tab_calendar_black,
         calendar_active: tab_calendar_black_active,
         statistics: tab_statistics_black,
@@ -288,6 +295,7 @@ export default {
         delete: todo_delete_black,
         sort: todo_sort_black,
         confirm: todo_confirm_black,
+        copy: todo_copy_black,
     },
     weather_icons: {
         cloudy: weather_cloudy,

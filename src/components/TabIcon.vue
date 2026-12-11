@@ -60,6 +60,7 @@ const props = withDefaults(defineProps<{
         | '列表简洁'
         | '列表详情'
         | '列表瀑布'
+        | '数据源'
         | '黑色-添加'
         | '黑色-确定'
         | '黑色-关闭'
@@ -85,6 +86,7 @@ const props = withDefaults(defineProps<{
         | '黑色-列表简洁'
         | '黑色-列表详情'
         | '黑色-列表瀑布'
+        | '黑色-数据源'
         | '黑色-日历-选中'
         | '复制'
         | '复制全部'
@@ -97,9 +99,11 @@ const props = withDefaults(defineProps<{
         | '待办-编辑'
         | '待办-删除'
         | '待办-排序'
+        | '待办-复制'
         | '黑色-待办-编辑'
         | '黑色-待办-删除'
         | '黑色-待办-排序'
+        | '黑色-待办-复制'
         | '待办-确定'
         | '黑色-待办-确定',
     size?: '' | 'small',
@@ -148,6 +152,7 @@ const iconMap = computed(() => {
     iconMap.set('列表简洁', ICONS.tab_icons.listSimple)
     iconMap.set('列表详情', ICONS.tab_icons.listDetail)
     iconMap.set('列表瀑布', ICONS.tab_icons.listWaterfall)
+    iconMap.set('数据源', ICONS.tab_icons.dataSource)
     iconMap.set('类别', ICONS.tab_icons.category)
     iconMap.set('复制', ICONS.tab_icons.copy)
     iconMap.set('复制全部', ICONS.tab_icons.copyAll)
@@ -156,6 +161,7 @@ const iconMap = computed(() => {
     iconMap.set('待办-编辑', ICONS.todo_icons.edit)
     iconMap.set('待办-删除', ICONS.todo_icons.delete)
     iconMap.set('待办-排序', ICONS.todo_icons.sort)
+    iconMap.set('待办-复制', ICONS.todo_icons.copy)
     iconMap.set('待办-确定', ICONS.todo_icons.confirm)
 
     iconMap.set('黑色-添加', ICONS.tab_icons_black.add)
@@ -183,6 +189,7 @@ const iconMap = computed(() => {
     iconMap.set('黑色-列表简洁', ICONS.tab_icons_black.listSimple)
     iconMap.set('黑色-列表详情', ICONS.tab_icons_black.listDetail)
     iconMap.set('黑色-列表瀑布', ICONS.tab_icons_black.listWaterfall)
+    iconMap.set('黑色-数据源', ICONS.tab_icons_black.dataSource)
     iconMap.set('黑色-日历-选中', ICONS.tab_icons_black.calendar_active)
     iconMap.set('黑色-类别', ICONS.tab_icons_black.category)
     iconMap.set('黑色-复制', ICONS.tab_icons_black.copy)
@@ -192,6 +199,7 @@ const iconMap = computed(() => {
     iconMap.set('黑色-待办-编辑', ICONS.todo_icons_black.edit)
     iconMap.set('黑色-待办-删除', ICONS.todo_icons_black.delete)
     iconMap.set('黑色-待办-排序', ICONS.todo_icons_black.sort)
+    iconMap.set('黑色-待办-复制', ICONS.todo_icons_black.copy)
     iconMap.set('黑色-待办-确定', ICONS.todo_icons_black.confirm)
     return iconMap
 })
@@ -199,6 +207,7 @@ const iconMap = computed(() => {
 
 <style lang="scss" scoped>
 @use "sass:color" as color;
+@use "sass:math";
 @use "../scss/plugin" as *;
 $icon-padding-pc: 5px;
 $icon-padding-mobile: 3px;
@@ -223,16 +232,16 @@ $icon-padding-mobile: 3px;
         }
     }
     &.wide-copy.small{
-        width: ($height-navbar - 10) * 50 / 45;
+        width: math.div(($height-navbar - 10) * 50, 45);
         img {
-            width: ($height-navbar - 10 - $icon-padding-mobile * 2) * 50 / 45;
+            width: math.div(($height-navbar - 10 - $icon-padding-mobile * 2) * 50, 45);
             height: $height-navbar - 10 - $icon-padding-mobile * 2;
         }
     }
     &.wide-delete-done.small{
-        width: ($height-navbar - 10) * 72 / 45;
+        width: math.div(($height-navbar - 10) * 72, 45);
         img {
-            width: ($height-navbar - 10 - $icon-padding-mobile * 2) * 72 / 45;
+            width: math.div(($height-navbar - 10 - $icon-padding-mobile * 2) * 72, 45);
             height: $height-navbar - 10 - $icon-padding-mobile * 2;
         }
     }

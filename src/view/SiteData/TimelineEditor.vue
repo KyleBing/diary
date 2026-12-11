@@ -28,6 +28,12 @@
             <template v-if="listMode === 'items'">
                 <div class="sd-form sd-search-wrap">
                     <input v-model.trim="keyword" type="text" placeholder="搜索">
+                    <span
+                        class="sd-search-clear"
+                        v-show="keyword.length > 0"
+                        title="清空"
+                        @mousedown.prevent="keyword = ''"
+                    >✕</span>
                 </div>
                 <draggable ref="listBodyRef" class="sd-list-body" :list="items" item-key="__uid" handle=".sd-handle" @end="emitItems">
                     <template #item="{ element: row, index }">
@@ -44,8 +50,8 @@
                                 </div>
                                 <div class="sd-item-sub">{{ categoriesLabel(row) }} · {{ row.start || '—' }}{{ row.end ? ` → ${row.end}` : ' → 至今' }}</div>
                             </div>
-                            <SdIconBtn kind="copy" title="复制到列表" :on-dark="index === activeIndex" @click="duplicateAt(index)"/>
-                            <SdIconBtn kind="delete" danger :on-dark="index === activeIndex" @click="askRemoveItem($event, index)"/>
+                            <SdIconBtn kind="copy" title="复制到列表" :on-light="index === activeIndex" @click="duplicateAt(index)"/>
+                            <SdIconBtn kind="delete" danger :on-light="index === activeIndex" @click="askRemoveItem($event, index)"/>
                         </div>
                     </template>
                 </draggable>
@@ -117,7 +123,7 @@
                 </div>
                 <div>
                     <label>Stars</label>
-                    <input v-model.number="item.stars" type="number" min="0" placeholder="可选" @change="emitItems">
+                    <StarRating v-model="item.stars" clearable @change="emitItems"/>
                 </div>
                 <div class="sd-form-row">
                     <div>
@@ -172,6 +178,7 @@ import {computed, ref, watch} from 'vue'
 import draggable from 'vuedraggable'
 import ConfirmNearToast from '@/view/SiteData/ConfirmNearToast.vue'
 import SdIconBtn from '@/view/SiteData/SdIconBtn.vue'
+import StarRating from '@/view/SiteData/StarRating.vue'
 import {
     categoriesOf,
     createEmptyTimelineCategory,
@@ -443,5 +450,18 @@ function doPendingRemove() {
   margin-top: 6px;
   font-size: $fz-small;
   color: $text-label;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sd-color-picker{
+    background: $dark-bg-dark;
+    border: 1px solid $dark-border-active;
+  }
+  .sd-hint{ color: $dark-text-subtitle; }
+  .sd-list-mode .sd-btn:not(.primary){
+    background: $dark-bg-dark;
+    border: 1px solid $dark-border-active;
+    color: $dark-text-title;
+  }
 }
 </style>

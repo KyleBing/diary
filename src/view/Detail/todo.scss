@@ -1,9 +1,10 @@
+@use "sass:math";
 @use "../../scss/plugin" as *;
 
 $todo-content-pad: 7px;
 $todo-action-size: 26px;
 // 与内容首行垂直居中：padding + (行高 - 按钮高) / 2；单行时即与整行内容居中
-$todo-action-offset: $todo-content-pad + ($fz-main * 1.3 - $todo-action-size) / 2;
+$todo-action-offset: $todo-content-pad + math.div($fz-main * 1.3 - $todo-action-size, 2);
 
 .todo-list{
   display: flex;
@@ -70,9 +71,9 @@ $todo-action-offset: $todo-content-pad + ($fz-main * 1.3 - $todo-action-size) / 
       }
     }
     .icon-btn.wide-copy.small{
-      width: $todo-action-size * 50 / 45;
+      width: math.div($todo-action-size * 50, 45);
       img{
-        width: 22px * 50 / 45;
+        width: math.div(22px * 50, 45);
         height: 22px;
       }
     }

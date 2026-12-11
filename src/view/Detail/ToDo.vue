@@ -51,7 +51,7 @@
                     <div v-if="isEditable" class="item-actions">
                         <TabIcon
                             size="small"
-                            :icon="actionIcon('复制')"
+                            :icon="actionIcon('待办-复制')"
                             title="复制"
                             @mousedown.prevent
                             @click="copyTodo(item)"
@@ -147,7 +147,7 @@ const addInputRef = ref<HTMLDivElement>()
 const isEditable = computed(() => !props.readonly && !projectStore.isHideContent)
 
 // 浅色底用黑色图标，暗黑模式用白色图标
-type TodoActionIcon = '复制' | '待办-编辑' | '待办-删除' | '待办-排序' | '待办-确定'
+type TodoActionIcon = '待办-复制' | '待办-编辑' | '待办-删除' | '待办-排序' | '待办-确定'
 function actionIcon(name: TodoActionIcon) {
     return projectStore.isDarkMode ? name : `黑色-${name}`
 }
