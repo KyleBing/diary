@@ -5,7 +5,7 @@
                 <span>分组 {{ modelValue.length }}</span>
                 <div class="sd-list-actions">
                     <button type="button" class="sd-btn" title="回到顶部" @click="scrollListTop">到顶</button>
-                    <SdIconBtn kind="add" title="添加分组" @click="addGroup"/>
+                    <button type="button" class="sd-btn primary" @click="addGroup">添加</button>
                 </div>
             </div>
             <draggable ref="listBodyRef" class="sd-list-body" :list="modelValue" item-key="__uid" handle=".sd-handle" @end="emitChange">
@@ -43,7 +43,7 @@
 
             <div class="sd-toolbar">
                 <span>{{ group.icons.length }} 个图标</span>
-                <SdIconBtn kind="add" title="添加图标" @click="addIcon"/>
+                <button type="button" class="sd-btn primary" @click="addIcon">添加</button>
             </div>
 
             <draggable class="sd-icon-grid" :list="group.icons" item-key="__uid" handle=".sd-handle" @end="emitChange">

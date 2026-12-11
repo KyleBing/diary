@@ -4,7 +4,7 @@
             <span>{{ modelValue.length }} 张 · 点图片即可更换</span>
             <div class="sd-list-actions">
                 <button type="button" class="sd-btn" @click="triggerBatch">批量上传</button>
-                <SdIconBtn kind="add" title="添加照片" @click="addPhoto"/>
+                <button type="button" class="sd-btn primary" @click="addPhoto">添加</button>
             </div>
         </div>
         <input ref="batchInputRef" class="hidden-input" type="file" accept="image/*" multiple @change="onBatchChange">

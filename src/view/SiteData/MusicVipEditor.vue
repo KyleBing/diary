@@ -2,7 +2,7 @@
     <div class="sd-table">
         <div class="sd-toolbar">
             <span>{{ modelValue.length }} 条</span>
-            <SdIconBtn kind="add" title="添加到顶部" @click="addItem"/>
+            <button type="button" class="sd-btn primary" @click="addItem">添加</button>
         </div>
         <draggable :list="modelValue" item-key="__uid" handle=".sd-handle" @end="emitChange">
             <template #item="{ element: item, index }">

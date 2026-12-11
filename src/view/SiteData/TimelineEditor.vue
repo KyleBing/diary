@@ -19,9 +19,9 @@
                             :title="sortDesc ? '按开始时间正序' : '按开始时间倒序'"
                             @click="toggleSortByStart"
                         >{{ sortDesc ? '时间↓' : '时间↑' }}</button>
-                        <SdIconBtn kind="add" title="添加项目" @click="addItem"/>
+                        <button type="button" class="sd-btn primary" @click="addItem">添加</button>
                     </template>
-                    <SdIconBtn v-else kind="add" title="添加分类" @click="addCategory"/>
+                    <button v-else type="button" class="sd-btn primary" @click="addCategory">添加</button>
                 </div>
             </div>
 
