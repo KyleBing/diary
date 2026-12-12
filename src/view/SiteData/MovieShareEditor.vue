@@ -1,5 +1,5 @@
 <template>
-    <div class="sd-board">
+    <div class="sd-board is-movies">
         <aside class="sd-pane sd-list">
             <div class="sd-list-head">
                 <span>电影 {{ modelValue.length }}</span>
@@ -25,7 +25,15 @@
                         @click="activeIndex = index"
                     >
                         <span class="sd-handle">⠿</span>
-                        <img v-if="movie.poster" class="sd-thumb" :src="movie.poster" alt="" referrerpolicy="no-referrer">
+                        <img
+                            v-if="movie.poster"
+                            class="sd-thumb"
+                            :src="qiniuListThumbUrl(movie.poster)"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            referrerpolicy="no-referrer"
+                        >
                         <div class="sd-item-main">
                             <div class="sd-item-title">
                                 <span>{{ movie.title || '未命名' }}</span>
@@ -34,6 +42,13 @@
                             <div class="sd-item-en" v-if="movie.titleEn">{{ movie.titleEn }}</div>
                             <div class="sd-item-sub">{{ movie.year || '' }}</div>
                         </div>
+                        <button
+                            v-show="index > 0"
+                            type="button"
+                            class="sd-btn sd-pin-btn"
+                            title="放到列表最上面"
+                            @click.stop="pinToTop(index)"
+                        >置顶</button>
                         <SdIconBtn
                             kind="delete"
                             danger
@@ -133,7 +148,7 @@ import ConfirmNearToast from '@/view/SiteData/ConfirmNearToast.vue'
 import QiniuImageField from '@/view/SiteData/QiniuImageField.vue'
 import SdIconBtn from '@/view/SiteData/SdIconBtn.vue'
 import StarRating from '@/view/SiteData/StarRating.vue'
-import {createEmptyMovie, MovieEntity} from '@/view/SiteData/siteData.ts'
+import {createEmptyMovie, MovieEntity, qiniuListThumbUrl} from '@/view/SiteData/siteData.ts'
 
 const props = defineProps<{ modelValue: Array<MovieEntity> }>()
 const emit = defineEmits<{ 'update:modelValue': [value: Array<MovieEntity>] }>()
@@ -175,6 +190,15 @@ function addMovie() {
     props.modelValue.unshift(createEmptyMovie())
     activeIndex.value = 0
     emitChange()
+}
+
+function pinToTop(index: number) {
+    if (index <= 0 || index >= props.modelValue.length) return
+    const [item] = props.modelValue.splice(index, 1)
+    props.modelValue.unshift(item)
+    activeIndex.value = 0
+    emitChange()
+    scrollListTop()
 }
 
 function askRemove(event: MouseEvent, index: number) {

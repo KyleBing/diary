@@ -53,13 +53,20 @@
                         <div class="btn-list">
                             <div class="btn btn-active"
                                  :class="{disabled: revokingId === item.id}"
-                                 @click="revokeSession(item)">{{ item.current ? '退出本机' : '退出此设备' }}</div>
+                                 @click="askRevokeSession($event, item)">{{ item.current ? '退出本机' : '退出此设备' }}</div>
                         </div>
                     </div>
                 </div>
                 <div class="desc" v-if="sessionsError && sessions.length">{{ sessionsError }}</div>
             </div>
         </div>
+        <ConfirmNearToast
+            v-model="confirmShow"
+            :title="confirmTitle"
+            :x="confirmPos.x"
+            :y="confirmPos.y"
+            @confirm="onConfirmRevoke"
+        />
         <div class="menu-section">
             <div class="menu-section-title">导出日记</div>
             <div class="menu-section-content">
@@ -164,6 +171,7 @@ import {useStatisticStore} from "@/pinia/useStatisticStore";
 import Moment from "moment";
 import {DatePicker} from "v-calendar";
 import ExportCategorySelector from "@/view/Menu/MenuOtherFunction/ExportCategorySelector.vue";
+import ConfirmNearToast from "@/view/SiteData/ConfirmNearToast.vue";
 import {storeToRefs} from "pinia";
 
 type LoginSession = {
@@ -189,6 +197,10 @@ const sessions = ref<LoginSession[]>([])
 const sessionsLoading = ref(false)
 const sessionsError = ref('')
 const revokingId = ref<number | null>(null)
+const confirmShow = ref(false)
+const confirmTitle = ref('确定退出该设备？')
+const confirmPos = ref({x: 0, y: 0})
+const pendingRevoke = ref<LoginSession | null>(null)
 
 type ExportRange = { start: Date, end: Date } | null
 const exportTimeRange = ref<ExportRange>(null)
@@ -230,7 +242,7 @@ function sessionClientLabel(client?: string) {
 
 function sessionTitle(item: LoginSession) {
     const name = String(item.device_name || '').trim()
-    if (name) return name.length > 48 ? name.slice(0, 48) + '…' : name
+    if (name) return name
     return sessionClientLabel(item.client) || '未知设备'
 }
 
@@ -265,11 +277,25 @@ function loadSessions() {
         })
 }
 
-function revokeSession(item: LoginSession) {
+function askRevokeSession(event: MouseEvent, item: LoginSession) {
+    if (!item?.id || revokingId.value) return
+    const label = sessionTitle(item)
+    confirmTitle.value = item.current ? `确定退出本机「${label}」？` : `确定退出「${label}」？`
+    confirmPos.value = {x: event.clientX, y: event.clientY}
+    pendingRevoke.value = item
+    confirmShow.value = true
+}
+
+function onConfirmRevoke() {
+    const item = pendingRevoke.value
+    pendingRevoke.value = null
+    if (!item) return
+    doRevokeSession(item)
+}
+
+function doRevokeSession(item: LoginSession) {
     if (!item?.id || revokingId.value) return
     const isCurrent = !!item.current
-    const label = sessionTitle(item)
-    if (!window.confirm(isCurrent ? `确定退出本机「${label}」？` : `确定退出「${label}」？`)) return
     revokingId.value = item.id
     userApi.revokeSession({id: item.id})
         .then(res => {
@@ -571,10 +597,14 @@ function downloadFile(fileName: string, data: any) { // 下载文件
     margin-bottom: 4px;
 }
 .session-name{
+    flex: 1;
+    min-width: 0;
     color: white;
     font-size: 14px;
     font-weight: 600;
     line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
     word-break: break-word;
 }
 .session-badges{

@@ -7,12 +7,39 @@ export interface UserConfig {
     date_modify: string | null
 }
 
+export interface HeaderLayoutConfig {
+    left?: string[]
+    right?: string[]
+}
+
+export interface HeaderLayoutsConfig {
+    phone?: HeaderLayoutConfig
+    phoneCenter?: HeaderLayoutConfig
+    phoneLeading?: HeaderLayoutConfig
+    pad?: HeaderLayoutConfig
+    phoneLogoMode?: 'centerToggle' | 'leadingMenu'
+}
+
+export interface WebHeaderLayoutConfig {
+    left?: string[]
+    right?: string[]
+}
+
+export interface WebHeaderLayoutsConfig {
+    mobile?: WebHeaderLayoutConfig
+    pc?: WebHeaderLayoutConfig
+}
+
 export interface UserConfigJson {
     isHideCompletedTodos?: boolean
     // 保存日记后是否自动跳转到详情页；未设置时默认不跳转
     isRedirectToDetailAfterSave?: boolean
     // 用户手动隐藏的日记类别 name_en 列表
     hiddenCategories?: string[]
+    // iOS 客户端顶栏布局（个人同步）
+    headerLayouts?: HeaderLayoutsConfig
+    // Web 移动端 / PC 顶栏布局（独立于 iOS，避免互相覆盖）
+    webHeaderLayouts?: WebHeaderLayoutsConfig
     [key: string]: unknown
 }
 

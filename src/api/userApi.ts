@@ -11,6 +11,8 @@ export default {
     // 登录设备
     listSessions()      { return request('get', {}, null, 'user/sessions')},
     revokeSession(requestData: {id: number}) { return request('delete', {}, requestData, 'user/sessions')},
+    // 批量清除未知设备（无 client / device_name）
+    revokeUnknownSessions() { return request('delete', {}, null, 'user/sessions/unknown')},
 
     // 获取头像
     getAvatar(params: {email: string})         { return request('get', params, null, 'user/avatar')}          ,

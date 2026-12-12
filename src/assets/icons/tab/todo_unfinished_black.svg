@@ -2,10 +2,8 @@
 <svg width="50px" height="45px" viewBox="0 0 50 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <title>tab /todo_unfinished_black</title>
     <g id="tab-/todo_unfinished_black" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g id="Group" transform="translate(7.000000, 8.000000)">
-            <rect id="Rectangle" stroke="#4A4A4A" stroke-width="2" x="1" y="1" width="34" height="28"></rect>
-            <path d="M14,7 L7,7 L7,14 L14,14 L14,7 Z M12,9 L12,12 L9,12 L9,9 L12,9 Z" id="Rectangle-Copy-2" fill="#4A4A4A" fill-rule="nonzero" transform="translate(10.500000, 10.500000) scale(-1, 1) translate(-10.500000, -10.500000) "></path>
-            <polygon id="Line-4" fill="#4A4A4A" fill-rule="nonzero" points="29 10 29 12 17 12 17 10"></polygon>
-        </g>
+        <rect id="Rectangle" stroke="#4A4A4A" stroke-width="2" x="8" y="11" width="34" height="26"></rect>
+        <path d="M21,16 L14,16 L14,23 L21,23 L21,16 Z M19,18 L19,21 L16,21 L16,18 L19,18 Z" id="Rectangle-Copy-2" fill="#4A4A4A" fill-rule="nonzero"></path>
+        <polygon id="Line-4" fill="#4A4A4A" fill-rule="nonzero" points="36 19 36 21 24 21 24 19"></polygon>
     </g>
 </svg>

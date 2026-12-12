@@ -1,6 +1,89 @@
 @use "../../scss/plugin" as *;
 
 .system-config-page {
+  align-items: flex-start;
+
+  .system-config-shell {
+    width: min(980px, calc(100vw - 24px));
+    max-width: 980px;
+    height: auto;
+    align-self: flex-start;
+  }
+
+  .setup-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .setup-heading-logo {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    margin-top: 2px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  .setup-heading-text {
+    min-width: 0;
+    flex: 1;
+
+    .setup-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
+    .setup-title {
+      margin-bottom: 0;
+    }
+
+    .setup-title-back {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.2;
+      color: $text-menu-second;
+      cursor: pointer;
+
+      &:hover {
+        color: $color-main;
+        text-decoration: underline;
+      }
+    }
+
+    .setup-subtitle {
+      margin-bottom: 20px;
+    }
+  }
+
+  // 宽屏：返回只留标题旁一处，底部各分区不再重复
+  @media (min-width: 721px) {
+    .setup-title-back {
+      display: inline;
+    }
+
+    .footer-back-card {
+      display: none;
+    }
+
+    .footer-back-btn {
+      display: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .setup-title-back {
+      display: none;
+    }
+  }
+
   textarea {
     border: none;
     -webkit-appearance: none;
@@ -10,9 +93,51 @@
     font-size: $fz-main;
   }
 
-  .toggle-row {
-    margin-bottom: 14px;
-    background: rgba(255, 255, 255, 0.45);
+  .system-config-split {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .system-config-nav {
+    flex: 0 0 180px;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    position: sticky;
+    top: 16px;
+  }
+
+  .system-config-nav-item {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: $text-menu-second;
+    text-align: left;
+    font-size: 15px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &.active {
+      color: $color-main;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.05);
+      color: $text-menu-first;
+    }
+  }
+
+  .system-config-main {
+    flex: 1;
+    min-width: 0;
+    align-self: flex-start;
   }
 
   .btn-list {
@@ -28,12 +153,37 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@media (max-width: 720px) {
   .system-config-page {
-    .toggle-row {
-      background: rgba(255, 255, 255, 0.04);
+    .system-config-split {
+      flex-direction: column;
     }
 
+    .system-config-nav {
+      flex: none;
+      width: 100%;
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .system-config-nav-item {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+
+      &.active {
+        color: #232323;
+        background: $color-main;
+      }
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .system-config-page {
     .btn-default {
       color: $dark-text-title;
       border-color: $dark-border-setup;

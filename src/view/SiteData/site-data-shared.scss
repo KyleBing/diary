@@ -24,6 +24,32 @@
   &.is-icons{
     grid-template-columns: 340px minmax(0, 1fr);
   }
+
+  // 电影：左列表三列（总宽同原两列）+ 右编辑
+  &.is-movies{
+    grid-template-columns: minmax(560px, 0.95fr) minmax(0, 1.05fr);
+
+    .sd-list-body{
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      // 列间 1px 线：靠 gap 透出底色
+      column-gap: 1px;
+      row-gap: 0;
+      background: $color-border;
+      align-content: start;
+    }
+
+    .sd-item{
+      min-width: 0;
+      border-radius: 0;
+      background: $bg-lighter;
+      // 滚出视口的行少做布局/绘制
+      content-visibility: auto;
+      contain-intrinsic-size: auto 82px;
+      .sd-item-en{ display: none; }
+      &:hover:not(.active){ background: white; }
+    }
+  }
 }
 
 .sd-pane{
@@ -119,6 +145,20 @@
   // 列表行内图标默认略淡，悬停/选中更清晰（尺寸由 SdIconBtn 统一）
   .sd-item-icon-btn{ opacity: 0.55; }
   &:hover .sd-item-icon-btn{ opacity: 1; }
+
+  .sd-pin-btn{
+    flex-shrink: 0;
+    height: 22px;
+    padding: 0 6px;
+    opacity: 0.55;
+  }
+  &:hover .sd-pin-btn,
+  &.active .sd-pin-btn{ opacity: 1; }
+  &.active .sd-pin-btn{
+    border-color: rgba(black, 0.2);
+    background: rgba(black, 0.06);
+    &:hover{ background: rgba(black, 0.1); }
+  }
 }
 
 .sd-item-main{
@@ -497,6 +537,13 @@
   .sd-board{ background: $dark-border; color: $dark-text-title; }
   .sd-list, .sd-pane, .sd-table, .sd-photos{ background: $dark-bg-td; }
   .sd-detail{ background: $dark-bg-td; }
+  .sd-board.is-movies{
+    .sd-list-body{ background: $dark-border; }
+    .sd-item{
+      background: $dark-bg-td;
+      &:hover:not(.active){ background: $dark-bg-dark; }
+    }
+  }
 
   .sd-toolbar,
   .sd-list-head,

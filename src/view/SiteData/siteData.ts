@@ -360,6 +360,17 @@ export function resolveQiniuUrl(value: string, baseUrl: string): string {
     return base + value.replace(/^\//, '')
 }
 
+/** 列表缩略图：七牛图床走 imageView2，避免列表解码原图卡顿 */
+export function qiniuListThumbUrl(url: string, w = 104, h = 136, q = 70): string {
+    if (!url) return ''
+    const clean = url.split('?')[0]
+    // 非七牛域名不能拼处理参数
+    if (!/kylebing\.cn|qiniucdn\.com|clouddn\.com|qnssl\.com/i.test(clean)) {
+        return url
+    }
+    return `${clean}?imageView2/1/w/${w}/h/${h}/q/${q}`
+}
+
 // 上传完成后：图标存 key，海报/照片存完整 URL
 export function toQiniuKey(urlOrKey: string, baseUrl: string): string {
     if (!urlOrKey) return ''

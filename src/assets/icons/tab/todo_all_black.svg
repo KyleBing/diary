@@ -2,10 +2,10 @@
 <svg width="50px" height="45px" viewBox="0 0 50 45" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <title>tab /todo_all_black</title>
     <g id="tab-/todo_all_black" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <path d="M21,15 L14,15 L14,22 L21,22 L21,15 Z M19,17 L19,20 L16,20 L16,17 L19,17 Z" id="Rectangle-Copy-2" fill="#4A4A4A" fill-rule="nonzero" transform="translate(17.500000, 18.500000) scale(-1, 1) translate(-17.500000, -18.500000) "></path>
-        <rect id="Rectangle" stroke="#4A4A4A" stroke-width="2" x="8" y="9" width="34" height="28"></rect>
-        <polygon id="Path-10" fill="#4A4A4A" fill-rule="nonzero" points="20.0213994 25.3768127 21.435613 26.7910263 16.7285062 31.4981331 13.7823547 28.5519816 15.1965683 27.137768 16.728 28.669"></polygon>
-        <polygon id="Line-4" fill="#4A4A4A" fill-rule="nonzero" points="36 18 36 20 24 20 24 18"></polygon>
-        <polygon id="Line-4-Copy" fill="#4A4A4A" fill-rule="nonzero" points="36 28 36 30 24 30 24 28"></polygon>
+        <path d="M21,16 L14,16 L14,23 L21,23 L21,16 Z M19,18 L19,21 L16,21 L16,18 L19,18 Z" id="Rectangle-Copy-2" fill="#4A4A4A" fill-rule="nonzero"></path>
+        <rect id="Rectangle" stroke="#4A4A4A" stroke-width="2" x="8" y="11" width="34" height="26"></rect>
+        <polygon id="Path-10" fill="#4A4A4A" fill-rule="nonzero" points="20.0213994 26.3768127 21.435613 27.7910263 16.7285062 32.4981331 13.7823547 29.5519816 15.1965683 28.137768 16.728 29.669"></polygon>
+        <polygon id="Line-4" fill="#4A4A4A" fill-rule="nonzero" points="36 19 36 21 24 21 24 19"></polygon>
+        <polygon id="Line-4-Copy" fill="#4A4A4A" fill-rule="nonzero" points="36 29 36 31 24 31 24 29"></polygon>
     </g>
 </svg>

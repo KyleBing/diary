@@ -8,7 +8,6 @@
                     || props.icon === '黑色-复制' || props.icon === '黑色-复制全部' || props.icon === '黑色-复制未完成'
                     || props.icon === '待办-全部' || props.icon === '待办-未完成'
                     || props.icon === '黑色-待办-全部' || props.icon === '黑色-待办-未完成',
-                'wide-delete-done': props.icon === '删除已完成' || props.icon === '黑色-删除已完成',
             },
             {small: props.size === 'small'},
             {black: props.icon && props.icon.indexOf('黑色') > -1}
@@ -235,13 +234,6 @@ $icon-padding-mobile: 3px;
         width: math.div(($height-navbar - 10) * 50, 45);
         img {
             width: math.div(($height-navbar - 10 - $icon-padding-mobile * 2) * 50, 45);
-            height: $height-navbar - 10 - $icon-padding-mobile * 2;
-        }
-    }
-    &.wide-delete-done.small{
-        width: math.div(($height-navbar - 10) * 72, 45);
-        img {
-            width: math.div(($height-navbar - 10 - $icon-padding-mobile * 2) * 72, 45);
             height: $height-navbar - 10 - $icon-padding-mobile * 2;
         }
     }

@@ -271,22 +271,10 @@ const MENU_LIST = [
         }
     },
     {
-        name: '账户',
-        isShowInMobile: true,
-        isShowInPC: true,
-        isNeedAdmin: false,
-        icon: SVG_ICONS.tab_icons.others,
-        insideComponent: null,
-        addOnText: null,
-        onClick: () => {
-            menuListClicked('others')
-        }
-    },
-    {
         name: '系统设置',
         isShowInMobile: true,
         isShowInPC: true,
-        isNeedAdmin: true,
+        isNeedAdmin: false,
         icon: SVG_ICONS.tab_icons.cog,
         insideComponent: null,
         addOnText: null,

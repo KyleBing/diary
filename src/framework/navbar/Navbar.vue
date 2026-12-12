@@ -34,74 +34,18 @@
                      @click="toggleSearchbar">
                     <TabIcon icon="搜索"/>
                 </div>
-                <div v-if="projectStore.isInMobileMode && dateFilterYear && dateFilterMonth"
-                     v-show="!projectStore.isMenuShowed && (route.name === 'List' || route.name === 'WaterfallList')"
-                     class="date-filter-mobile"
-                     @click="clearDateFilter">
-                    <span class="date-filter-year">{{ dateFilterYear }}</span>
-                    <span class="date-filter-month">
-                        <span class="month-num">{{ dateFilterMonth }}</span>
-                        <span class="month-unit">月</span>
-                    </span>
-                </div>
 
-                <div v-show="!projectStore.isMenuShowed"
-                v-if="!projectStore.isInMobileMode"
-                     @click="toggleHideContent">
-                    <TabIcon v-if="projectStore.isHideContent" icon="内容隐藏"/>
-                    <TabIcon v-else icon="内容显示"/>
-                </div>
+                <template v-if="!projectStore.isMenuShowed && showConfigurableHeader">
+                    <template v-for="feature in headerLeftFeatures" :key="`left-${feature}`">
+                        <NavbarHeaderFeature
+                            :feature="feature"
+                            side="left"
+                            @action="onHeaderFeature"
+                        />
+                    </template>
+                </template>
 
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="toggleListStyle">
-                    <TabIcon
-                        v-if="projectStore.listStyle === EnumListStyle.list"
-                        icon="列表简洁"/>
-                    <TabIcon
-                        v-else-if="projectStore.listStyle === EnumListStyle.detail"
-                        icon="列表详情"/>
-                </div>
-
-
-                <!-- <div class="waterfall-count"
-                     v-if="projectStore.listStyle === EnumListStyle.waterfall">
-                    {{projectStore.waterFallItemCount}}
-                </div> -->
-
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="calendarTaped">
-                    <TabIcon icon="日历-选中" v-if="String(route.path).includes('calendar')"/>
-                    <TabIcon v-else icon="日历"/>
-                </div>
-
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="goToPage('BankCard')">
-                    <TabIcon icon="银行卡"/>
-                </div>
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="goToPage('SiteData')">
-                    <TabIcon icon="数据源" title="站点数据"/>
-                </div>
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="goToPage('Bill')">
-                    <TabIcon icon="账单简单"/>
-                </div>
-
-
-                <div v-show="!projectStore.isMenuShowed" v-if="!projectStore.isInMobileMode"
-                     @click="toggleTodoList">
-                    <TabIcon
-                        icon="待办-显示"
-                        v-if="projectStore.filteredCategories.length === 1 && projectStore.filteredCategories[0] === 'todo'"/>
-                    <TabIcon icon="待办" v-else/>
-                </div>
-                <div v-if="!projectStore.isInMobileMode && dateFilterRangeLabel"
-                     v-show="!projectStore.isMenuShowed"
-                     class="btn-text-group">
-                    <div class="btn-text" @click="clearDateFilter">{{ dateFilterRangeLabel }}</div>
-                </div>
-
-                <!-- 类别筛选：空间不足、会与右侧操作按钮重叠时隐藏 -->
+                <!-- 类别筛选：空间不足、会与右侧操作按钮重叠时隐藏（PC 固定） -->
                 <div
                     v-if="shouldMountCategorySelector"
                     ref="categoryFilterWrapRef"
@@ -118,6 +62,16 @@
                 
                 <!-- MacbookPro 屏幕宽度 1512 -->
                 <Clock class="pr-6" v-if="!projectStore.isInMobileMode && projectStore.insets.windowsWidth > 1550"/>
+
+                <template v-if="!projectStore.isMenuShowed && showConfigurableHeader">
+                    <template v-for="feature in headerRightFeatures" :key="`right-${feature}`">
+                        <NavbarHeaderFeature
+                            :feature="feature"
+                            side="right"
+                            @action="onHeaderFeature"
+                        />
+                    </template>
+                </template>
 
                 <!--详情按钮-->
                 <div class="nav-btn-wrapper" v-if="showDetailActions && projectStore.currentDiary">
@@ -144,13 +98,6 @@
                         <TabIcon v-else-if="projectStore.isDiaryEditorContentHasChanged" icon="确定-已变化"/>
                         <TabIcon v-else icon="确定-已保存"/>
                     </div>
-                </div>
-
-                <!--  只在移动端上才显示：类别色点阵筛选入口（每列 3 点，先竖后横）  -->
-                <div v-if="(projectStore.isInMobileMode && route.name === 'List' && !projectStore.isMenuShowed)"
-                    @click="showMenuCategorySelector"
-                >
-                    <MenuCategoryIndicator/>
                 </div>
 
                 <div v-if="(projectStore.isInMobileMode && route.name !== 'Detail' && !projectStore.isMenuShowed)
@@ -209,7 +156,7 @@ import NavMenu from "@/view/Menu/NavMenu.vue";
 import SVG_ICONS from "@/assets/icons/SVG_ICONS.ts";
 import Clock from "./Clock.vue";
 import NavbarCategorySelector from "@/framework/navbar/NavbarCategorySelector.vue";
-import MenuCategoryIndicator from "@/view/Menu/MenuCategorySelector/MenuCategoryIndicator.vue";
+import NavbarHeaderFeature from "@/framework/navbar/NavbarHeaderFeature.vue";
 
 import ClipboardJS from "clipboard"
 
@@ -220,6 +167,8 @@ import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {EnumListStyle} from "@/listStyle.ts";
 import {useStatisticStore} from "@/pinia/useStatisticStore.ts";
+import {useUserConfigStore} from "@/pinia/useUserConfigStore.ts";
+import {WebHeaderFeature} from "@/entity/WebHeaderLayout";
 
 const route = useRoute()
 const router = useRouter()
@@ -233,9 +182,26 @@ let categoryFitRaf = 0
 let navbarResizeObserver: ResizeObserver | null = null
 
 const statisticStore = useStatisticStore()
+const userConfigStore = useUserConfigStore()
 const shouldMountCategorySelector = computed(() =>
     !projectStore.isInMobileMode && !projectStore.isMenuShowed
 )
+
+/** 手机仅列表页展示可配置按钮；PC 对齐原顶栏（编辑/详情页也保留） */
+const showConfigurableHeader = computed(() => {
+    if (projectStore.isInMobileMode) {
+        return route.name === 'List' || route.name === 'WaterfallList'
+    }
+    return true
+})
+
+const activeHeaderLayout = computed(() =>
+    projectStore.isInMobileMode
+        ? userConfigStore.webHeaderLayouts.mobile
+        : userConfigStore.webHeaderLayouts.pc
+)
+const headerLeftFeatures = computed(() => activeHeaderLayout.value.left)
+const headerRightFeatures = computed(() => activeHeaderLayout.value.right)
 
 function measureOtherLeftWidth(leftEl: HTMLElement, categoryWrap: HTMLElement) {
     let otherWidth = 0
@@ -288,24 +254,6 @@ function bindCategoryFitObserver() {
     if (navPartRightRef.value) navbarResizeObserver.observe(navPartRightRef.value)
     if (categoryFilterWrapRef.value) navbarResizeObserver.observe(categoryFilterWrapRef.value)
 }
-
-const dateFilterStart = computed(() => (projectStore.dateFilterTimeStart || '').trim().slice(0, 7))
-const dateFilterEnd = computed(() => (projectStore.dateFilterTimeEnd || '').trim().slice(0, 7))
-const dateFilterYear = computed(() => {
-    const value = dateFilterStart.value
-    return value.length >= 4 ? value.slice(0, 4) : ''
-})
-const dateFilterMonth = computed(() => {
-    const value = dateFilterStart.value
-    if (value.length < 7) return ''
-    const month = Number(value.slice(5, 7))
-    return Number.isFinite(month) && month > 0 ? String(month) : ''
-})
-const dateFilterRangeLabel = computed(() => {
-    if (!dateFilterStart.value || !dateFilterEnd.value) return ''
-    if (dateFilterStart.value === dateFilterEnd.value) return dateFilterStart.value
-    return `${dateFilterStart.value} ~ ${dateFilterEnd.value}`
-})
 
 /** 编辑页路由：用于 navbar 展示当前日记标题 */
 const EDIT_ROUTE_NAMES = ['Edit', 'EditNew', 'CalendarEdit', 'CalendarEditNew'] as const
@@ -406,6 +354,7 @@ watch(
         () => projectStore.dateFilterTimeEnd,
         () => projectStore.navbarCategoryShowStyle,
         () => statisticStore.categoryVisible.length,
+        () => userConfigStore.webHeaderLayouts,
         showDetailActions,
         showEditorActions,
         () => projectStore.isDiaryEditorContentHasChanged,
@@ -472,6 +421,55 @@ function calendarTaped(){
 // 跳转到独立页面
 function goToPage(pageName: string){
     router.push({name: pageName})
+}
+
+function onHeaderFeature(feature: WebHeaderFeature) {
+    switch (feature) {
+        case 'dateFilter':
+            clearDateFilter()
+            break
+        case 'hideContent':
+            toggleHideContent()
+            break
+        case 'listStyle':
+            toggleListStyle()
+            break
+        case 'calendar':
+            calendarTaped()
+            break
+        case 'bill':
+            goToPage('Bill')
+            break
+        case 'bank':
+            goToPage('BankCard')
+            break
+        case 'siteData':
+            goToPage('SiteData')
+            break
+        case 'todo':
+            toggleTodoList()
+            break
+        case 'categoryDots':
+            showMenuCategorySelector()
+            break
+        case 'statistics':
+            goToPage('Statistics')
+            break
+        case 'year':
+            projectStore.isMenuShowed = true
+            nextTick(() => navMenuRef.value?.menuListClicked('year'))
+            break
+        case 'password':
+            goToPage('PasswordVault')
+            break
+        case 'system':
+            goToPage('SystemConfig')
+            break
+        case 'about':
+            projectStore.isMenuShowed = true
+            nextTick(() => navMenuRef.value?.menuListClicked('about'))
+            break
+    }
 }
 
 // 菜单操作

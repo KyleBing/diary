@@ -765,7 +765,8 @@
     margin: 0;
     border: 0;
     background: transparent;
-    color: white;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.28);
     border-radius: $radius-mobile;
     cursor: pointer;
     font-size: $fz-small;
@@ -774,6 +775,7 @@
     &.checked{
       font-weight: bold;
       color: $text-title;
+      background: transparent; // 选中底由 thumb 承担
     }
   }
 }

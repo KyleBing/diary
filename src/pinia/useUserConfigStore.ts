@@ -1,6 +1,7 @@
 import {defineStore} from "pinia"
 import userConfigApi from "@/api/userConfigApi"
 import {UserConfig, UserConfigJson} from "@/entity/UserConfig"
+import {resolveWebHeaderLayouts, WebHeaderLayouts} from "@/entity/WebHeaderLayout"
 
 // 用户配置的安全默认值，避免接口返回字段缺失时组件读取到 undefined。
 const DEFAULT_USER_CONFIG: UserConfig = {
@@ -40,6 +41,17 @@ export const useUserConfigStore = defineStore('userConfigStore', {
         hiddenCategories(state): string[] {
             const value = state.config.config_json.hiddenCategories
             return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
+        },
+        headerLayouts(state) {
+            const value = state.config.config_json.headerLayouts
+            if (value && typeof value === 'object' && !Array.isArray(value)) {
+                return value
+            }
+            return null
+        },
+        /** Web 顶栏：未配置时回落默认（对齐当前网页布局） */
+        webHeaderLayouts(state): WebHeaderLayouts {
+            return resolveWebHeaderLayouts(state.config.config_json.webHeaderLayouts)
         },
     },
     actions: {

@@ -1,0 +1,126 @@
+@use "../../scss/plugin" as *;
+
+.app-settings-page {
+  .app-settings-shell {
+    width: min(980px, calc(100vw - 24px));
+    max-width: 980px;
+  }
+
+  .app-settings-split {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .app-settings-nav {
+    flex: 0 0 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 16px;
+  }
+
+  .app-settings-nav-item {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: $text-menu-second;
+    text-align: left;
+    font-size: 15px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &.active {
+      color: $color-main;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.05);
+      color: $text-menu-first;
+    }
+  }
+
+  .app-settings-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header-sync-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .header-sync-row {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 13px;
+
+    .label {
+      flex: 0 0 96px;
+      color: $text-menu-second;
+    }
+
+    .value {
+      flex: 1;
+      color: $text-menu-first;
+      word-break: break-word;
+    }
+  }
+
+  .btn-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-default {
+    background: transparent;
+    color: $text-menu-second;
+    border: 1px solid $color-border-menu;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-settings-page {
+    .app-settings-split {
+      flex-direction: column;
+    }
+
+    .app-settings-nav {
+      flex: none;
+      width: 100%;
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .app-settings-nav-item {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+
+      &.active {
+        color: #232323;
+        background: $color-main;
+      }
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-settings-page {
+    .btn-default {
+      color: $dark-text-title;
+      border-color: $dark-border-setup;
+    }
+  }
+}
