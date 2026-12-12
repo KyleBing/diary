@@ -60,6 +60,10 @@ const props = withDefaults(defineProps<{
         | '列表详情'
         | '列表瀑布'
         | '数据源'
+        | '统计'
+        | '年份'
+        | '系统设置'
+        | '关于'
         | '黑色-添加'
         | '黑色-确定'
         | '黑色-关闭'
@@ -152,6 +156,10 @@ const iconMap = computed(() => {
     iconMap.set('列表详情', ICONS.tab_icons.listDetail)
     iconMap.set('列表瀑布', ICONS.tab_icons.listWaterfall)
     iconMap.set('数据源', ICONS.tab_icons.dataSource)
+    iconMap.set('统计', ICONS.tab_icons.statistics)
+    iconMap.set('年份', ICONS.tab_icons.year)
+    iconMap.set('系统设置', ICONS.tab_icons.cog)
+    iconMap.set('关于', ICONS.tab_icons.about)
     iconMap.set('类别', ICONS.tab_icons.category)
     iconMap.set('复制', ICONS.tab_icons.copy)
     iconMap.set('复制全部', ICONS.tab_icons.copyAll)

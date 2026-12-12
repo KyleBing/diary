@@ -22,35 +22,21 @@
         <div class="btn-text" @click="emit('action', feature)">{{ dateFilterRangeLabel }}</div>
     </div>
 
-    <!-- 类别点阵：主要给手机列表用 -->
+    <!-- 类别点阵：手机用色点阵，PC 与其它入口一样走 TabIcon -->
     <div
         v-else-if="feature === 'categoryDots'"
         v-show="isMobile ? (route.name === 'List') : true"
         @click="emit('action', feature)"
     >
         <MenuCategoryIndicator v-if="isMobile"/>
-        <img
-            v-else
-            class="nav-feature-img"
-            :src="SVG_ICONS.tab_icons.category"
-            alt="类别"
-            title="类别"
-        >
+        <TabIcon v-else icon="类别" title="类别"/>
     </div>
 
     <div v-else @click="emit('action', feature)">
         <TabIcon
-            v-if="dynamicTabIcon"
             :icon="dynamicTabIcon as any"
             :title="meta.title"
         />
-        <img
-            v-else
-            class="nav-feature-img"
-            :src="iconSrc"
-            :alt="meta.title"
-            :title="meta.title"
-        >
     </div>
 </template>
 
@@ -59,7 +45,6 @@ import {computed} from "vue"
 import {useRoute} from "vue-router"
 import TabIcon from "@/components/TabIcon.vue"
 import MenuCategoryIndicator from "@/view/Menu/MenuCategorySelector/MenuCategoryIndicator.vue"
-import SVG_ICONS from "@/assets/icons/SVG_ICONS"
 import {useProjectStore} from "@/pinia/useProjectStore"
 import {EnumListStyle} from "@/listStyle"
 import {WEB_HEADER_FEATURE_META, WebHeaderFeature} from "@/entity/WebHeaderLayout"
@@ -110,27 +95,7 @@ const dynamicTabIcon = computed(() => {
                 ? '待办-显示'
                 : '待办'
         default:
-            return meta.value.tabIcon || ''
+            return meta.value.tabIcon || '其它'
     }
 })
-
-const iconSrc = computed(() => {
-    const key = meta.value.iconKey
-    return (SVG_ICONS.tab_icons as Record<string, string>)[key] || SVG_ICONS.tab_icons.others
-})
 </script>
-
-<style scoped lang="scss">
-.nav-feature-img {
-  width: 40px;
-  height: 40px;
-  padding: 5px;
-  box-sizing: border-box;
-  cursor: pointer;
-  opacity: 0.92;
-
-  &:hover {
-    opacity: 1;
-  }
-}
-</style>

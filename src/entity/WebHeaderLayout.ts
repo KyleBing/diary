@@ -45,11 +45,11 @@ export const WEB_HEADER_FEATURE_META: Record<WebHeaderFeature, {
     siteData: {title: '站点数据', iconKey: 'dataSource', tabIcon: '数据源'},
     todo: {title: '待办', iconKey: 'todo', tabIcon: '待办'},
     categoryDots: {title: '类别点阵', iconKey: 'category', tabIcon: '类别'},
-    statistics: {title: '统计', iconKey: 'statistics'},
-    year: {title: '年份', iconKey: 'year'},
+    statistics: {title: '统计', iconKey: 'statistics', tabIcon: '统计'},
+    year: {title: '年份', iconKey: 'year', tabIcon: '年份'},
     password: {title: '密码库', iconKey: 'key', tabIcon: '密码'},
-    system: {title: '系统设置', iconKey: 'cog'},
-    about: {title: '关于', iconKey: 'about'},
+    system: {title: '系统设置', iconKey: 'cog', tabIcon: '系统设置'},
+    about: {title: '关于', iconKey: 'about', tabIcon: '关于'},
 }
 
 /** 可选进顶栏的功能（添加 / 搜索 / 菜单固定，不进拖放） */
