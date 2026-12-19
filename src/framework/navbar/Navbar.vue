@@ -87,7 +87,7 @@
 
                 <!--编辑按钮-->
                 <div class="nav-btn-wrapper" v-if="showEditorActions">
-                    <div @click="diaryRecover" v-if="projectStore.isDiaryEditorContentHasChanged">
+                    <div @click="diaryRecover" v-if="showDiaryRecover">
                         <TabIcon icon="恢复"/>
                     </div>
                     <div v-if="projectStore.isSavingDiary">
@@ -265,6 +265,14 @@ const isEditingRoute = computed(() =>
 )
 const showEditorActions = computed(() => isEditingRoute.value)
 const showDetailActions = computed(() => route.name === 'Detail' || route.name === 'CalendarDetail')
+const isNewDiary = ref(true) // 是否为新日记
+watch(route, newValue => {
+    isNewDiary.value = !(newValue.params.id)
+})
+/** 仅编辑已有日记且内容有改动时显示恢复；新建没有可还原的原文 */
+const showDiaryRecover = computed(() =>
+    !isNewDiary.value && projectStore.isDiaryEditorContentHasChanged
+)
 /** 单行展示用：合并换行/空白，供省略号截断 */
 const editingDiaryTitle = computed(() =>
     projectStore.editingDiaryTitle.replace(/\s+/g, ' ').trim()
@@ -358,6 +366,7 @@ watch(
         showDetailActions,
         showEditorActions,
         () => projectStore.isDiaryEditorContentHasChanged,
+        showDiaryRecover,
         () => projectStore.currentDiary?.is_public,
         route,
     ],
@@ -381,14 +390,6 @@ function toastShow(event: PointerEvent) {
     isToastShowed.value = true
 }
 
-
-/**
- * 新日记
- */
-const isNewDiary = ref(true) // 是否为新日记
-watch(route, newValue => {
-    isNewDiary.value = !(newValue.params.id)
-})
 
 const shareUrl = computed(() => {
     return `${location.origin}/diary/#/share/${projectStore.currentDiary.id}`

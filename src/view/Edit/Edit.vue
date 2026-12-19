@@ -97,6 +97,18 @@
             <WeatherSelector :weather="diary.weather" @change="setWeather"/>
         </div>
     </div>
+
+    <div v-show="unsavedLeaveToastShowed" class="toast-overlay fadeIn animated-fast">
+        <div class="toast">
+            <div class="toast-header">日记没有保存</div>
+            <div class="toast-body">是否跳转</div>
+            <div class="toast-footer">
+                <div class="btn-cancel" @click="cancelUnsavedLeave">取消</div>
+                <div class="btn-confirm" @click="confirmUnsavedLeave">确定</div>
+            </div>
+        </div>
+        <div class="mask" @click="cancelUnsavedLeave"></div>
+    </div>
 </template>
 
 <script lang="ts" setup>
@@ -467,15 +479,25 @@ function addKeyboardEventListener(event: KeyboardEvent, textareaRef: Ref, diaryO
     }
 }
 
+const unsavedLeaveToastShowed = ref(false)
+let leaveConfirmed = false
+let resolveUnsavedLeave: ((allow: boolean) => void) | null = null
+
 onBeforeUnmount(() => {
     projectStore.editingDiaryTitle = '' // 离开编辑页，清空 navbar 标题
     // 离开编辑页必须摘掉全局快捷键，否则其它页 Ctrl+S 仍会保存日记
     window.onkeydown = null
     window.onbeforeunload = null
-    // 退出 Edit 之前，如果存在日记内容，缓存它。
-    // 目前只有一个场景用到，就是屏幕窗口大小变化时， Edit 会消失再出现，结果就是
-    // 会选择用户在这期间写的内容，这是极不应该的。
-    cacheCurrentDiary()
+    // 用户确认离开未保存日记时丢弃草稿；窗口尺寸变化导致的卸载仍缓存，避免丢稿。
+    if (leaveConfirmed) {
+        projectStore.cacheDiary = undefined
+        projectStore.cacheDiaryOrigin = undefined
+    } else {
+        // 退出 Edit 之前，如果存在日记内容，缓存它。
+        // 目前只有一个场景用到，就是屏幕窗口大小变化时， Edit 会消失再出现，结果就是
+        // 会选择用户在这期间写的内容，这是极不应该的。
+        cacheCurrentDiary()
+    }
     
     // 清理防抖定时器
     if (billItemsDebounceTimer.value) {
@@ -484,14 +506,26 @@ onBeforeUnmount(() => {
     }
 })
 
-onBeforeRouteLeave((_, __, next) => {
-    // 在跳转到其它页面之前判断日记是否已保存
-    if (diaryHasChanged.value) {
-        popMessage('warning', '当前日记未保存', ()=>{})
-    } else {
-        next()
-    }
+onBeforeRouteLeave(() => {
+    if (leaveConfirmed || !diaryHasChanged.value) return true
+    unsavedLeaveToastShowed.value = true
+    return new Promise<boolean>(resolve => {
+        resolveUnsavedLeave = resolve
+    })
 })
+
+function cancelUnsavedLeave() {
+    unsavedLeaveToastShowed.value = false
+    resolveUnsavedLeave?.(false)
+    resolveUnsavedLeave = null
+}
+
+function confirmUnsavedLeave() {
+    unsavedLeaveToastShowed.value = false
+    leaveConfirmed = true
+    resolveUnsavedLeave?.(true)
+    resolveUnsavedLeave = null
+}
 
 const diaryHasChanged = computed(() => {
     // 无内容时，改变任何其它位置的信息都不算变化

@@ -6,7 +6,8 @@
 $toast-width: 240px;
 $toast-border-color: $bg-menu;
 
-#toast{
+#toast,
+.toast-overlay{
   z-index: $z-mask;
   position: fixed;
   top: 0;
