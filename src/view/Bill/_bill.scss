@@ -152,6 +152,9 @@
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  // 给选中月份卡片外圈高亮留出空间，避免 overflow 裁切边框
+  padding: 2px;
+  scroll-padding: 2px;
 
   .bill{
     scroll-snap-align: start;

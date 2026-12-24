@@ -17,6 +17,8 @@
                         data-bill-day-trigger
                         @click="event => openPopup(items[index - 1], event)"
                     >{{ items[index - 1].item }}</span>
+                    <!-- 名称与金额之间的引导虚线，不穿过文字 -->
+                    <i class="leader" aria-hidden="true"></i>
                     <span class="price number" :class="priceClass">{{ formatPrice(items[index - 1].price) }}</span>
                 </template>
                 <span v-else-if="items.length === 0 && index === 1" class="top5-empty">无数据</span>
@@ -125,30 +127,11 @@ function closePopup() {
     min-height: 1.6em;
     padding: 3px 6px;
     border-radius: 6px;
-    &.placeholder:after{
-        display: none;
-    }
-    &:after{
-        position: absolute;
-        content: '';
-        left: 6px;
-        right: 6px;
-        height: 1px;
-        border-bottom: 1px dashed $color-border;
-    }
-    > * {
-        position: relative;
-        z-index: 1;
-        background-color: transparent;
-    }
     &.selected{
         background: $yellow;
         color: $text-title;
-        &:after{
+        .leader{
             display: none;
-        }
-        > * {
-            background: transparent;
         }
         .name.link:hover{
             color: $text-title;
@@ -156,12 +139,11 @@ function closePopup() {
         }
     }
     .name{
-        flex: 1;
+        flex: 0 1 auto;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        padding-right: 12px;
         color: $text-title;
         &.link{
             cursor: pointer;
@@ -171,9 +153,16 @@ function closePopup() {
             }
         }
     }
+    // 只占名称和金额之间的空隙
+    .leader{
+        flex: 1 1 auto;
+        min-width: 12px;
+        height: 0;
+        margin: 0 8px;
+        border-bottom: 1px dashed $color-border;
+    }
     .price{
         flex-shrink: 0;
-        padding-left: 12px;
         font-family: "JetBrainsMonoDiary", sans-serif;
     }
 }
@@ -186,7 +175,7 @@ function closePopup() {
         color: $dark-text-subtitle;
     }
     .top5-item{
-        &:after{
+        .leader{
             border-bottom-color: $dark-border;
         }
         .name{

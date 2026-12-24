@@ -13,6 +13,8 @@
                     data-bill-day-trigger
                     @click.stop="event => openPopup(item, event)"
                 >{{item.item}}</div>
+                <!-- 名称与金额之间的引导虚线，不穿过文字 -->
+                <i class="leader" aria-hidden="true"></i>
                 <div class="price">{{item.price.toFixed(projectStore.moneyAccuracy)}}</div>
             </div>
         </div>
@@ -109,22 +111,10 @@ function closePopup() {
         &.filtered{
             text-decoration: line-through;
         }
-        &:after{
-            position: absolute;
-            content: '';
-            height: 1px;
-            left: 6px;
-            right: 6px;
-            border-bottom: 1px dashed $color-border;
-        }
-        > * {
-            z-index: 10;
-            background-color: transparent;
-        }
         &.selected{
             background: $yellow;
             color: $text-title;
-            &:after{
+            .leader{
                 display: none;
             }
             .name.link:hover{
@@ -133,7 +123,11 @@ function closePopup() {
             }
         }
         .name{
-            padding-right: 15px;
+            flex: 0 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             &.link{
                 cursor: pointer;
                 &:hover{
@@ -142,9 +136,17 @@ function closePopup() {
                 }
             }
         }
+        // 只占名称和金额之间的空隙
+        .leader{
+            flex: 1 1 auto;
+            min-width: 12px;
+            height: 0;
+            margin: 0 8px;
+            border-bottom: 1px dashed $color-border;
+        }
         .price{
+            flex-shrink: 0;
             font-family: "JetBrainsMonoDiary";
-            padding-left: 15px;
         }
     }
 }
@@ -158,8 +160,8 @@ function closePopup() {
     }
     .bill-list{
         .bill-list-item{
-            &:after{
-                border-bottom: 1px dashed $dark-border;
+            .leader{
+                border-bottom-color: $dark-border;
             }
             &.selected{
                 background: $yellow;
