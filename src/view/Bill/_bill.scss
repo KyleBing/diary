@@ -745,11 +745,13 @@
   border: 0;
   background: transparent;
 }
+$bill-tab-gap: 6px;
 .bill-nav-list{
   position: relative;
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
+  gap: $bill-tab-gap; // tab 之间留出间距，避免贴在一起
   height: 32px;
   button{
     appearance: none;
@@ -784,12 +786,13 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 25%;
+  // 4 个 tab、3 段间距，thumb 宽度跟单个 tab 对齐
+  width: calc((100% - 3 * #{$bill-tab-gap}) / 4);
   height: 32px;
   box-sizing: border-box;
   border-radius: $radius-mobile;
   border: 0;
-  background-color: color.adjust($color-main, $lightness: 20%);
+  background-color: $color-main; // 主 tab 使用系统主色
   pointer-events: none;
   transition: transform 0.28s cubic-bezier(.22, .61, .36, 1);
 }
@@ -1026,7 +1029,7 @@
     color: $text-title;
   }
   .bill-nav-thumb{
-    background: color.adjust($color-main, $lightness: -10%);
+    background: $color-main;
   }
   .bill-import-section,
   .bill-calendar-side,

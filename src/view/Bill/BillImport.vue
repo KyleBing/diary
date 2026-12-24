@@ -3,7 +3,7 @@
         <input ref="fileInput" class="bill-imp-file" type="file" accept=".csv,text/csv" @change="onFileChange">
         <Teleport v-if="headerReady" to="#bill-header-import-tabs">
             <div class="bill-imp-tabs">
-                <i class="bill-imp-tabs-thumb" :style="{ transform: `translateX(${tabIndex * 100}%)` }"/>
+                <i class="bill-imp-tabs-thumb" :style="{ transform: `translateX(calc(${tabIndex} * (100% + 6px)))` }"/>
                 <button type="button" :class="{checked: activeTab === 'preview'}" @click="activeTab = 'preview'">上传与预览</button>
                 <button type="button" :class="{checked: activeTab === 'aliases'}" @click="activeTab = 'aliases'">别名管理</button>
                 <button type="button" :class="{checked: activeTab === 'batches'}" @click="activeTab = 'batches'">导入记录</button>
@@ -172,10 +172,10 @@
                             <td class="muted">{{ displayRef(row).when || '—' }}</td>
                             <td class="num muted">{{ displayRef(row).when ? formatAmt(displayRef(row).amount) : '—' }}</td>
                             <td class="muted" :title="ruleRefTip(row)">{{ ruleRefLabel(row) }}</td>
-                            <td><input class="bill-imp-match" v-model="row.matchText" placeholder="商户名,分店名"></td>
-                            <td><input v-model="row.name"></td>
-                            <td><input v-model="row.meal_place" placeholder="店名"></td>
-                            <td><input v-model="row.whenProductText" placeholder="可选，逗号分隔"></td>
+                            <td><textarea class="bill-imp-alias-text" :class="{filled: !!row.matchText}" v-model="row.matchText" rows="2" placeholder="商户名,分店名"></textarea></td>
+                            <td><textarea class="bill-imp-alias-text" :class="{filled: !!row.name}" v-model="row.name" rows="2"></textarea></td>
+                            <td><input :class="{filled: !!row.meal_place}" v-model="row.meal_place" placeholder="餐次门店"></td>
+                            <td><input :class="{filled: !!row.whenProductText}" v-model="row.whenProductText" placeholder="可选，逗号分隔"></td>
                             <td class="center">
                                 <input :id="'bill-imp-guess-' + index" v-model="row.guess" type="checkbox">
                                 <label class="switch" :for="'bill-imp-guess-' + index"></label>
@@ -196,7 +196,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>ID</th><th>文件名</th><th>区间</th><th>笔数</th><th>可写</th><th>未识别</th><th>已写</th><th>状态</th><th>上传时间</th><th></th>
+                            <th>ID</th><th>文件名</th><th>区间</th><th class="num">笔数</th><th class="num">可写</th><th class="num">未识别</th><th class="num">已写</th><th>状态</th><th>上传时间</th><th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -669,6 +669,7 @@ onMounted(() => {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
+  gap: 6px; // 与账单顶栏 tab 间距一致
   flex-shrink: 0;
   height: 32px;
   margin: 0;
@@ -681,7 +682,8 @@ onMounted(() => {
   position: absolute;
   top: 0;
   left: 0;
-  width: 33.333%;
+  // 3 个 tab、2 段间距
+  width: calc((100% - 12px) / 3);
   height: 32px;
   box-sizing: border-box;
   border-radius: $radius-mobile;
@@ -703,7 +705,7 @@ onMounted(() => {
   padding: 0 10px;
   margin: 0;
   border: 0;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.28);
   color: white;
   border-radius: $radius-mobile;
   cursor: pointer;
@@ -713,6 +715,7 @@ onMounted(() => {
   &.checked{
     font-weight: bold;
     color: $text-title;
+    background: transparent; // 选中底由 thumb 承担
   }
 }
 .bill-imp-actions{
@@ -868,6 +871,11 @@ onMounted(() => {
   border-radius: 0;
   background: transparent;
 }
+// 导入记录按内容收列宽，避免整表被拉满后数值和表头各靠一边
+.bill-imp-batches table{
+  width: auto;
+  min-width: 100%;
+}
 table{
   width: 100%;
   border-collapse: separate;
@@ -889,23 +897,50 @@ table{
     vertical-align: middle;
     white-space: nowrap;
   }
+  input[type="text"], input:not([type]), textarea.bill-imp-alias-text{
+    color: #9a9a9a; // 未填时文字/占位偏灰，和已填拉开对比
+    background: #f3f3f3;
+    border: 1px solid #e4e4e4;
+    &::placeholder{
+      color: #b0b0b0;
+    }
+    &.filled{
+      color: #1a1a1a;
+      background: #fff;
+      border-color: #cfcfcf;
+    }
+  }
   input[type="text"], input:not([type]){
     width: 140px;
-    border: 1px solid $color-border;
     border-radius: 4px;
     padding: 4px 6px;
   }
-  .bill-imp-match{
-    width: 360px;
-    min-width: 360px;
+  // 匹配词与短名称共用同一套两行输入，宽度保持一致
+  textarea.bill-imp-alias-text{
+    display: block;
+    box-sizing: border-box;
+    width: 280px;
+    min-width: 280px;
+    min-height: 48px;
+    resize: none;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font: inherit;
+    line-height: 1.35;
+    white-space: pre-wrap;
   }
-  .num{ text-align: right; }
+  .num{
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
   .center{ text-align: center; }
   .muted{ color: $text-subtitle; }
 }
 .ops{
-  display: inline-flex;
-  gap: 6px;
+  white-space: nowrap; // 保持 td 的 table-cell，避免操作列把整表列宽打乱
+  button + button{
+    margin-left: 6px;
+  }
 }
 .ops button, .bill-imp-del{
   box-sizing: border-box;
@@ -966,14 +1001,32 @@ table{
     border-color: $dark-border;
   }
   .bill-imp-tabs button{
-    background: transparent;
+    background: rgba(255, 255, 255, 0.18);
     color: rgba(white, 0.65);
-    &.checked{ color: $text-title; }
+    &.checked{
+      color: $text-title;
+      background: transparent;
+    }
   }
-  .ops button, .bill-imp-del, table input{
+  .ops button, .bill-imp-del, table input, table textarea{
     background: $dark-bg;
     color: $dark-text-title;
     border-color: $dark-border;
+  }
+  // 暗色下未填更暗、已填更亮，避免和浅色主题同一套灰
+  .bill-imp-alias table input:not([type]),
+  .bill-imp-alias table textarea.bill-imp-alias-text{
+    color: #8a8a8a;
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+    &::placeholder{
+      color: #6e6e6e;
+    }
+    &.filled{
+      color: $dark-text-title;
+      background: $dark-bg;
+      border-color: $dark-border;
+    }
   }
   :deep(.bill-imp-btn-primary){
     color: $text-title;
