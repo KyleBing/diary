@@ -30,6 +30,12 @@ export interface WebHeaderLayoutsConfig {
     pc?: WebHeaderLayoutConfig
 }
 
+export interface AiConfig {
+    url: string
+    key: string
+    model: string
+}
+
 export interface UserConfigJson {
     isHideCompletedTodos?: boolean
     // 保存日记后是否自动跳转到详情页；未设置时默认不跳转
@@ -40,6 +46,8 @@ export interface UserConfigJson {
     headerLayouts?: HeaderLayoutsConfig
     // Web 移动端 / PC 顶栏布局（独立于 iOS，避免互相覆盖）
     webHeaderLayouts?: WebHeaderLayoutsConfig
+    // 个人 AI 接口：url / key / model 都填好后才显示编辑页 AI 功能
+    aiConfig?: AiConfig
     [key: string]: unknown
 }
 

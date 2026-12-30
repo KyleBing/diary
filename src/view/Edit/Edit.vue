@@ -31,6 +31,32 @@
                 <div class="editor-float-btn" v-if="diary.is_markdown">
                     <ButtonSmall @click="toggleSpaceShow">切换空格显示</ButtonSmall>
                 </div>
+                <div
+                    v-if="userConfigStore.isAiConfigured && !projectStore.isHideContent"
+                    class="editor-ai-actions"
+                >
+                    <button
+                        v-if="aiRestoreSnapshot"
+                        type="button"
+                        class="editor-ai-btn restore"
+                        title="恢复 AI 处理前的内容"
+                        @click="restoreAiOriginal"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 5V2L7 6.5 12 11V8c2.76 0 5 2.24 5 5a5 5 0 0 1-8.9 3.1l-1.46 1.42A7 7 0 0 0 19 13c0-3.87-3.13-7-7-7Zm-7 8a7 7 0 0 0 1.76 4.62l1.45-1.41A5 5 0 0 1 7 13H5Z"/>
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="editor-ai-btn"
+                        title="AI 处理"
+                        @click="openAiAssist"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2.2 13.35 7.1 18.2 8.45 13.35 9.8 12 14.7 10.65 9.8 5.8 8.45 10.65 7.1 12 2.2Zm7.1 9.3.78 2.72 2.72.78-2.72.78-.78 2.72-.78-2.72-2.72-.78 2.72-.78.78-2.72ZM5.4 13.3l.9 3.15 3.15.9-3.15.9-.9 3.15-.9-3.15-3.15-.9 3.15-.9.9-3.15Z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -98,6 +124,13 @@
         </div>
     </div>
 
+    <AiAssistDialog
+        v-model="isAiAssistShowed"
+        :title="diary.title"
+        :content="diary.content"
+        @applied="applyAiResult"
+    />
+
     <div v-show="unsavedLeaveToastShowed" class="toast-overlay fadeIn animated-fast">
         <div class="toast">
             <div class="toast-header">日记没有保存</div>
@@ -122,6 +155,7 @@ import LoadingButton from "@/components/LoadingButton.vue"
 import ButtonSmall from "@/components/ButtonSmall.vue";
 import TemperatureSetItem from "./TemperatureSetItem.vue";
 import PossibleBillKeySelector from "./PossibleBillKeySelector.vue";
+import AiAssistDialog from "./AiAssistDialog.vue";
 
 import {
     popMessage,
@@ -159,6 +193,8 @@ const isNew = ref(true)
 const isLoading = ref(false)
 const isSavingDiary = ref(false)  // 是否正在保存日记
 const hasTriedAutoRefreshWeather = ref(false)
+const isAiAssistShowed = ref(false)
+const aiRestoreSnapshot = ref<{title: string, content: string} | null>(null)
 
 const diary = ref<EntityDiaryForm>({
     id: -1,
@@ -656,6 +692,42 @@ function contentUpdate(event: Event){
     }
 }
 
+function openAiAssist() {
+    if (!userConfigStore.isAiConfigured) {
+        popMessage('warning', '请先在系统设置中配置 AI')
+        return
+    }
+    if (projectStore.isHideContent) {
+        popMessage('warning', '隐藏内容时不能使用 AI')
+        return
+    }
+    isAiAssistShowed.value = true
+}
+
+function applyAiResult(result: {title: string, content: string}) {
+    if (!aiRestoreSnapshot.value) {
+        aiRestoreSnapshot.value = {
+            title: diary.value.title,
+            content: diary.value.content,
+        }
+    }
+    diary.value.title = result.title
+    diary.value.content = result.content
+    popMessage('success', 'AI 已写回标题和内容，可点恢复回到原文')
+}
+
+function restoreAiOriginal() {
+    if (!aiRestoreSnapshot.value) return
+    diary.value.title = aiRestoreSnapshot.value.title
+    diary.value.content = aiRestoreSnapshot.value.content
+    aiRestoreSnapshot.value = null
+    popMessage('success', '已恢复 AI 处理前的内容')
+}
+
+function clearAiRestoreSnapshot() {
+    aiRestoreSnapshot.value = null
+}
+
 function toggleSpaceShow(){
     if (diary.value.content.indexOf(spaceIdentifier.value) > -1){
         // 显示 space 模式
@@ -833,6 +905,7 @@ function getDiary(diaryId: number) {
             }
 
             Object.assign(diaryOrigin.value, diary.value, { title: realTitle, content: realContent }) // 不能直接赋值，赋值的是它的引用
+            clearAiRestoreSnapshot()
 
         })
         .catch(err => {
@@ -914,6 +987,7 @@ function processAfterSaveDiary(res: ResponseDiaryAdd, requestData: DiarySubmitEn
     updateDiaryIcon() // 更新 navbar icon
     projectStore.isDiaryNeedToBeSaved = false
     recoverDiaryContent.value = { title: '', content: '' }
+    clearAiRestoreSnapshot()
 
     const wasNew = isNew.value
     if (wasNew) {
@@ -980,6 +1054,7 @@ function createDiary() {
     }
     // 新建日记时也记录原始数据
     Object.assign(diaryOrigin.value, diary.value)
+    clearAiRestoreSnapshot()
     hasTriedAutoRefreshWeather.value = false
     tryRefreshWeatherForTodayDiary()
     updateDiaryIcon()
@@ -1005,6 +1080,7 @@ function recoverDiary() {
         title: '',
         content: ''
     }
+    clearAiRestoreSnapshot()
     projectStore.isDiaryNeedToBeRecovered = false
 }
 

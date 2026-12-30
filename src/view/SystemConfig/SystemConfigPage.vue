@@ -186,6 +186,7 @@ type SectionId = 'header' | AccountSectionId | AdminSectionId
 const PERSONAL_SECTIONS: {id: SectionId, title: string, adminOnly?: boolean}[] = [
     {id: 'header', title: '顶栏功能'},
     {id: 'editor', title: '编辑偏好'},
+    {id: 'ai', title: 'AI 助手'},
     {id: 'password', title: '密码'},
     {id: 'sessions', title: '登录设备'},
     {id: 'export', title: '导出日记'},
@@ -200,7 +201,7 @@ const ADMIN_SECTIONS: {id: SectionId, title: string, adminOnly: boolean}[] = [
     {id: 'demo', title: '演示账户', adminOnly: true},
 ]
 
-const ACCOUNT_IDS: AccountSectionId[] = ['editor', 'password', 'sessions', 'export', 'goodbye']
+const ACCOUNT_IDS: AccountSectionId[] = ['editor', 'ai', 'password', 'sessions', 'export', 'goodbye']
 const ADMIN_IDS: AdminSectionId[] = ['invitation', 'qiniu', 'weather', 'registerTip', 'demo']
 
 const router = useRouter()

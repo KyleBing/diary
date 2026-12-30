@@ -20,6 +20,60 @@
         <div class="desc mt-1">关闭时保存后留在编辑页；开启则保存成功后进入详情。</div>
     </div>
 
+    <!-- AI 助手 -->
+    <div v-else-if="section === 'ai'" class="account-section">
+        <div class="setup-card-title">
+            <h3>AI 助手</h3>
+            <div class="desc mt-1">
+                配置自己的 OpenAI 兼容接口后，编辑页才会出现 AI 图标。标题和内容会发到你填写的服务处理。
+            </div>
+        </div>
+        <div class="input-group">
+            <label for="ai-config-paste">粘贴配置</label>
+            <textarea
+                id="ai-config-paste"
+                v-model="aiPasteText"
+                rows="4"
+                placeholder="url=https://api.deepseek.com&#10;key=sk-xxx&#10;model=deepseek-v4-flash"
+                @input="applyAiPaste"
+            ></textarea>
+        </div>
+        <div class="input-group">
+            <label for="ai-config-url">API URL</label>
+            <input id="ai-config-url" v-model.trim="aiForm.url" type="text" placeholder="https://api.deepseek.com">
+        </div>
+        <div class="input-group">
+            <label for="ai-config-key">API Key</label>
+            <input
+                id="ai-config-key"
+                v-model.trim="aiForm.key"
+                :type="isAiKeyVisible ? 'text' : 'password'"
+                placeholder="sk-..."
+                autocomplete="off"
+            >
+        </div>
+        <div class="input-group">
+            <label for="ai-config-model">Model</label>
+            <input id="ai-config-model" v-model.trim="aiForm.model" type="text" placeholder="deepseek-v4-flash">
+        </div>
+        <div class="btn-list">
+            <div
+                class="btn btn-active"
+                :class="{disabled: isSavingAiConfig}"
+                @click="saveAiConfig"
+            >{{ isSavingAiConfig ? '保存中...' : '保存 AI 配置' }}</div>
+            <div
+                class="btn btn-active"
+                :class="{disabled: isSavingAiConfig || !hasSavedAiConfig}"
+                @click="clearAiConfig"
+            >清除配置</div>
+            <div class="btn btn-active" @click="isAiKeyVisible = !isAiKeyVisible">
+                {{ isAiKeyVisible ? '隐藏 Key' : '显示 Key' }}
+            </div>
+        </div>
+        <div class="desc mt-1">url、key、model 都填写并保存后，编辑输入框才会显示 AI 功能。</div>
+    </div>
+
     <!-- 密码 -->
     <div v-else-if="section === 'password'" class="account-section">
         <div class="setup-card-title">
@@ -165,6 +219,8 @@ import ExportCategorySelector from "@/view/Menu/MenuOtherFunction/ExportCategory
 import ConfirmNearToast from "@/view/SiteData/ConfirmNearToast.vue"
 import {useProjectStore} from "@/pinia/useProjectStore"
 import {useUserConfigStore} from "@/pinia/useUserConfigStore"
+import {EMPTY_AI_CONFIG, formatAiConfigText, parseAiConfigText} from "@/utility/aiConfig"
+import {AiConfig} from "@/entity/UserConfig"
 import {useStatisticStore} from "@/pinia/useStatisticStore"
 import {
     dateFormatter,
@@ -180,7 +236,7 @@ import diaryApi from "@/api/diaryApi.js"
 import userApi from "@/api/userApi.ts"
 import {WeatherMap} from "@/entity/Weather"
 
-export type AccountSectionId = 'editor' | 'password' | 'sessions' | 'export' | 'goodbye'
+export type AccountSectionId = 'editor' | 'ai' | 'password' | 'sessions' | 'export' | 'goodbye'
 
 defineProps<{
     section: AccountSectionId
@@ -205,6 +261,11 @@ const router = useRouter()
 const {isRedirectToDetailAfterSave} = storeToRefs(userConfigStore)
 
 const isSavingRedirectPref = ref(false)
+const isSavingAiConfig = ref(false)
+const isAiKeyVisible = ref(false)
+const aiPasteText = ref('')
+const aiForm = ref<AiConfig>({...EMPTY_AI_CONFIG})
+const hasSavedAiConfig = computed(() => userConfigStore.isAiConfigured)
 const isDownloadingContent = ref(false)
 const sessions = ref<LoginSession[]>([])
 const sessionsLoading = ref(false)
@@ -242,9 +303,62 @@ onMounted(() => {
             exportTimeRange.value = {start: start.toDate(), end: end.toDate()}
         }
     }
-    userConfigStore.fetchConfig().catch(() => {})
+    userConfigStore.fetchConfig().then(() => {
+        syncAiFormFromStore()
+    }).catch(() => {})
     loadSessions()
 })
+
+function syncAiFormFromStore() {
+    aiForm.value = {...userConfigStore.aiConfig}
+    const hasAnyValue = Boolean(aiForm.value.url || aiForm.value.key || aiForm.value.model)
+    aiPasteText.value = hasAnyValue ? formatAiConfigText(aiForm.value) : ''
+}
+
+function applyAiPaste() {
+    const parsed = parseAiConfigText(aiPasteText.value)
+    if (parsed.url) aiForm.value.url = parsed.url
+    if (parsed.key) aiForm.value.key = parsed.key
+    if (parsed.model) aiForm.value.model = parsed.model
+}
+
+async function saveAiConfig() {
+    if (isSavingAiConfig.value) return
+    const nextConfig: AiConfig = {
+        url: aiForm.value.url.trim(),
+        key: aiForm.value.key.trim(),
+        model: aiForm.value.model.trim(),
+    }
+    if (!nextConfig.url || !nextConfig.key || !nextConfig.model) {
+        popMessage('warning', '请填写 url、key 和 model')
+        return
+    }
+    isSavingAiConfig.value = true
+    try {
+        await userConfigStore.saveConfigJson({aiConfig: nextConfig})
+        syncAiFormFromStore()
+        popMessage('success', 'AI 配置已保存')
+    } catch (err) {
+        popMessage('danger', err instanceof Error ? err.message : '保存 AI 配置失败')
+    } finally {
+        isSavingAiConfig.value = false
+    }
+}
+
+async function clearAiConfig() {
+    if (isSavingAiConfig.value) return
+    isSavingAiConfig.value = true
+    try {
+        await userConfigStore.saveConfigJson({aiConfig: {...EMPTY_AI_CONFIG}})
+        aiForm.value = {...EMPTY_AI_CONFIG}
+        aiPasteText.value = ''
+        popMessage('success', '已清除 AI 配置')
+    } catch (err) {
+        popMessage('danger', err instanceof Error ? err.message : '清除 AI 配置失败')
+    } finally {
+        isSavingAiConfig.value = false
+    }
+}
 
 function sessionClientLabel(client?: string) {
     const map: Record<string, string> = {
@@ -618,6 +732,46 @@ function downloadFile(fileName: string, data: any) {
     font-size: 12px;
     color: $text-menu-second;
     line-height: 1.5;
+  }
+
+  .input-group {
+    margin-bottom: 14px;
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: $text-menu-second;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid $color-border-menu;
+      border-radius: 7px;
+      background: $bg-menu;
+      color: white;
+      padding: 8px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px $color-main;
+      }
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      font-family: inherit;
+    }
+  }
+
+  .btn-list .btn.disabled {
+    opacity: 0.55;
+    pointer-events: none;
   }
 
   @media (min-width: $grid-separate-width-md) {

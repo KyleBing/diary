@@ -57,6 +57,7 @@ textarea{
     textarea{
       transition: all 0.3s;
       padding-bottom: 250px;
+      padding-right: 88px;
       overflow-x: hidden;
       overflow-y: scroll;
       resize: vertical;
@@ -89,6 +90,39 @@ textarea{
       position: absolute;
       bottom: 10px;
       left: 10px;
+    }
+    .editor-ai-actions{
+      position: absolute;
+      top: 10px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+    }
+    .editor-ai-btn{
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid $color-border;
+      border-radius: 50%;
+      background: white;
+      color: $color-main;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      svg{
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+        display: block;
+      }
+      &:hover{
+        background: $color-main;
+        border-color: $color-main;
+        color: #232323;
+      }
     }
   }
 }
@@ -220,6 +254,10 @@ textarea{
       .editor-float-btn{
         display: none;
       }
+      .editor-ai-actions{
+        top: 8px;
+        right: 12px;
+      }
     }
   }
 
@@ -321,6 +359,17 @@ textarea{
         }
       }
       background-color: $dark-bg-dark;
+    }
+  }
+
+  .diary-edit-content .editor-content .editor-ai-btn{
+    background: $dark-bg-dark;
+    border-color: $dark-border-active;
+    color: $color-main;
+    &:hover{
+      background: $color-main;
+      border-color: $color-main;
+      color: #232323;
     }
   }
 

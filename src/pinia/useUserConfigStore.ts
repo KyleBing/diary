@@ -1,7 +1,9 @@
 import {defineStore} from "pinia"
 import userConfigApi from "@/api/userConfigApi"
-import {UserConfig, UserConfigJson} from "@/entity/UserConfig"
+import {AiConfig, UserConfig, UserConfigJson} from "@/entity/UserConfig"
 import {resolveWebHeaderLayouts, WebHeaderLayouts} from "@/entity/WebHeaderLayout"
+import {isAiConfigReady, mergeAiConfig, normalizeAiConfig, saveLocalAiConfig} from "@/utility/aiConfig"
+import {getAuthorization} from "@/utility"
 
 // 用户配置的安全默认值，避免接口返回字段缺失时组件读取到 undefined。
 const DEFAULT_USER_CONFIG: UserConfig = {
@@ -53,14 +55,25 @@ export const useUserConfigStore = defineStore('userConfigStore', {
         webHeaderLayouts(state): WebHeaderLayouts {
             return resolveWebHeaderLayouts(state.config.config_json.webHeaderLayouts)
         },
+        aiConfig(state): AiConfig {
+            return normalizeAiConfig(state.config.config_json.aiConfig)
+        },
+        isAiConfigured(): boolean {
+            return isAiConfigReady(this.aiConfig)
+        },
     },
     actions: {
         APPLY_CONFIG(config: UserConfig) {
             // 接口配置覆盖默认值，并单独规范化可扩展的 config_json 字段。
+            const configJson = normalizeConfigJson(config.config_json)
+            const uid = config.uid || getAuthorization()?.uid || 0
             this.config = {
                 ...DEFAULT_USER_CONFIG,
                 ...config,
-                config_json: normalizeConfigJson(config.config_json),
+                config_json: {
+                    ...configJson,
+                    aiConfig: mergeAiConfig(configJson.aiConfig, uid),
+                },
             }
             this.isFetched = true
         },
@@ -78,6 +91,9 @@ export const useUserConfigStore = defineStore('userConfigStore', {
             const nextConfigJson = {
                 ...this.config.config_json,
                 ...configJson,
+            }
+            if (configJson.aiConfig) {
+                saveLocalAiConfig(this.config.uid || getAuthorization()?.uid || 0, normalizeAiConfig(configJson.aiConfig))
             }
             try {
                 const res = await userConfigApi.save({config_json: nextConfigJson})
